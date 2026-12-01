@@ -653,6 +653,7 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
 .ipaper .rmk{display:grid;grid-template-columns:5.4em 1fr;gap:4px;margin-top:6px}
 .ipaper .isig{display:flex;flex-direction:column;gap:22px;margin-top:22px}
 .ipaper .isig.mt{margin-top:28px}
+.ipaper .isig.tight{gap:10px;margin-top:2px}.ipaper .isig.tight .sgt{margin-top:2px}.ipaper .isig.tight .sgt .gap{height:14px}
 .ipaper .isig .c1{display:flex;justify-content:center}
 .ipaper .isig .c2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ipaper .isig .sg{display:flex;flex-direction:column;align-items:center}
@@ -2710,7 +2711,8 @@ function blocksP137(C){const inst=C.inst,R=rules();
     return `<div class="p1"><div class="pt">${nItem}&nbsp;&nbsp; รายการที่ ${r.i+1}&nbsp; ${esc(r.it.desc)}</div><div class="pl pl3">${ls.join('')}</div>${oh}${adj}</div>`});
   return {head,items,tail:[tailMoney(C,false,true),tailSig(C)]}}
 /* ส่วนลายเซ็นแยกเป็นอีกก้อน: ถ้าพื้นที่หน้าไม่พอ จะขึ้นหน้าใหม่ทั้งก้อน ไม่ตัดกลาง */
-function tailSig(C){return `<div class="ctr" style="margin:12px 0 4px">คณะกรรมการตรวจรับพัสดุ&nbsp; ตรวจรับเมื่อวันที่ ${thDateL(C.inst.inspDate).replace(' เดือน ','&nbsp;&nbsp; เดือน&nbsp; ')}</div>${sigBlock()}`}
+function tailSig(C){const d=`คณะกรรมการตรวจรับพัสดุ&nbsp; ตรวจรับเมื่อวันที่ ${thDateL(C.inst.inspDate).replace(' เดือน ','&nbsp;&nbsp; เดือน&nbsp; ')}`;
+  return {h:`<div class="ctr" style="margin:12px 0 4px">${d}</div>${sigBlock()}`,alt:`<div class="ctr" style="margin:4px 0 0">${d}</div>${sigBlock('tight')}`}}
 function tailMoney(C,withSig,noDate){const inst=C.inst;
   return `<div class="money">
    <span>รวมเงินตามรายการที่ขอเบิก</span><span class="u c">${C.billed.length}</span><span>รายการ</span><span>เป็นเงิน</span><span class="u n">${fm(C.gross)}</span><span>บาท</span>
@@ -2915,11 +2917,13 @@ function thdHtml(html){return html.replace(/>([^<]*)</g,(m,t)=>'>'+thd(t)+'<')}
 /* pagination */
 function paginate(head,items,tail,fix){
   const ms=$('measure'),[mt,mr,mb,ml]=IPAD,iw=(210-ml-mr)*MM,ih=(297-mt-mb)*MM-26;
-  const blocks=[head,...items,...[].concat(tail)];
-  ms.innerHTML=`<div class="ipaper" style="width:${iw}px">${blocks.map(b=>`<div class="blk">${b}</div>`).join('')}</div>`;
-  const el=ms.firstElementChild,kids=[...el.children],hs=kids.map((k,i)=>(i<kids.length-1?kids[i+1].offsetTop:el.scrollHeight)-k.offsetTop);
+  /* ก้อนแบบ {h,alt}: ถ้าพื้นที่ไม่พอ ลองแบบกระชับ (alt) ก่อน ค่อยขึ้นหน้าใหม่ */
+  const raw=[head,...items,...[].concat(tail)],blocks=raw.map(b=>typeof b==='object'&&b?b.h:b),alts=raw.map(b=>typeof b==='object'&&b?b.alt:null);
+  const meas=arr=>{ms.innerHTML=`<div class="ipaper" style="width:${iw}px">${arr.map(b=>`<div class="blk">${b||''}</div>`).join('')}</div><div class="ipaper" style="width:${iw}px"><div class="blk">x</div></div>`;
+    const el=ms.firstElementChild,kids=[...el.children];return kids.map((k,i)=>(i<kids.length-1?kids[i+1].offsetTop:el.scrollHeight)-k.offsetTop)};
+  const hs=meas(blocks),ha=alts.some(Boolean)?meas(alts.map(a=>a||'')):[];
   const pages=[];let cur=[],used=0;
-  blocks.forEach((b,i)=>{if(cur.length&&used+hs[i]>ih){pages.push(cur);cur=[];used=0}cur.push(b);used+=hs[i]});
+  blocks.forEach((b,i)=>{if(cur.length&&used+hs[i]>ih){if(alts[i]&&used+ha[i]<=ih){cur.push(alts[i]);used+=ha[i];return}pages.push(cur);cur=[];used=0}cur.push(b);used+=hs[i]});
   if(cur.length)pages.push(cur);ms.innerHTML='';
   if(fix)pages.forEach((p,j)=>fix(p,j));
   return pages.map(p=>`<div class="ipaper">${p.map(b=>`<div class="blk">${b}</div>`).join('')}</div>`)}
@@ -4507,7 +4511,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 52 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 53 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4536,7 +4540,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 52 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 53 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
