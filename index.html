@@ -2708,8 +2708,10 @@ function blocksP137(C){const inst=C.inst,R=rules();
     const oh=T.oh>0.004?`<div class="tier">ค่าชดเชย overhead และ mobilization ตามสัญญาข้อ ${R.cl}.3 = ${R.oh}% × (${fq(r.o.c)} − ${r.o.a?fq(r.o.a):'0'}) ${u} × ${fm(r.p)} = <b>${fm(T.oh)}</b> บาท</div>`:'';
     const adj=Math.abs(T.adj)>0.004?`<div class="tier">ปรับปรุงส่วนต่างจากการเบิกงวดก่อน ${T.adj>0?'+':'−'}${fm(Math.abs(T.adj))} บาท (รวมรายการนี้ ${fm(r.amt)} บาท)</div>`:'';
     return `<div class="p1"><div class="pt">${nItem}&nbsp;&nbsp; รายการที่ ${r.i+1}&nbsp; ${esc(r.it.desc)}</div><div class="pl pl3">${ls.join('')}</div>${oh}${adj}</div>`});
-  return {head,items,tail:tailMoney(C,true)}}
-function tailMoney(C,withSig){const inst=C.inst;
+  return {head,items,tail:[tailMoney(C,false,true),tailSig(C)]}}
+/* ส่วนลายเซ็นแยกเป็นอีกก้อน: ถ้าพื้นที่หน้าไม่พอ จะขึ้นหน้าใหม่ทั้งก้อน ไม่ตัดกลาง */
+function tailSig(C){return `<div class="ctr" style="margin:12px 0 4px">คณะกรรมการตรวจรับพัสดุ&nbsp; ตรวจรับเมื่อวันที่ ${thDateL(C.inst.inspDate).replace(' เดือน ','&nbsp;&nbsp; เดือน&nbsp; ')}</div>${sigBlock()}`}
+function tailMoney(C,withSig,noDate){const inst=C.inst;
   return `<div class="money">
    <span>รวมเงินตามรายการที่ขอเบิก</span><span class="u c">${C.billed.length}</span><span>รายการ</span><span>เป็นเงิน</span><span class="u n">${fm(C.gross)}</span><span>บาท</span>
    <span>หักเงินประกันผลงาน</span><span class="u c">${(parse(inst.ret)||0)?esc(inst.ret):'-'}</span><span>%</span><span>เป็นเงิน</span><span class="u n">${fmd(C.ret)}</span><span>บาท</span>
@@ -2719,14 +2721,14 @@ function tailMoney(C,withSig){const inst=C.inst;
    <span class="sp3">คงเป็นเงินที่จะต้องจ่าย</span><span>เป็นเงิน</span><span class="u n b">${fm(C.net)}</span><span>บาท</span></div>
    <div class="ctr b">(เงิน${bahtText(C.net)})</div>
    <div class="rmk"><b>หมายเหตุ</b><span>${esc(penText(insOf().cur===undefined?0:insCalcIndex(C)))}</span></div>
-   <div class="ctr" style="margin:12px 0 4px">คณะกรรมการตรวจรับพัสดุ&nbsp; ตรวจรับเมื่อวันที่ ${thDateL(C.inst.inspDate).replace(' เดือน ','&nbsp;&nbsp; เดือน&nbsp; ')}</div>
+   ${noDate?'':`<div class="ctr" style="margin:12px 0 4px">คณะกรรมการตรวจรับพัสดุ&nbsp; ตรวจรับเมื่อวันที่ ${thDateL(C.inst.inspDate).replace(' เดือน ','&nbsp;&nbsp; เดือน&nbsp; ')}</div>`}
    ${withSig?sigBlock():''}`}
 function insCalcIndex(C){return insOf().list.indexOf(C.inst)}
 function blocksBill(C){const inst=C.inst;
   const head=`<div class="t-u">บัญชีค่างานต่าง ๆ</div>${headIntro(C)}<p class="ind0">นำส่งมอบงานครั้งที่ ${esc(inst.no)} เดือน ${esc(inst.month||'....................')}</p>`;
   const tbl=`<table class="ib"><thead><tr><th rowspan="2" style="width:12%">ลำดับที่</th><th rowspan="2">รายการ</th><th colspan="2">จำนวนเงิน</th></tr><tr><th style="width:17%">บาท</th><th style="width:7%">สต.</th></tr></thead><tbody>`+
    C.billed.map(r=>{const [b,s]=r2(Math.abs(r.amt)).toFixed(2).split('.');return `<tr><td class="c">${r.i+1}.</td><td>${esc(r.it.desc)}</td><td class="r">${r.amt<0?'-':''}${Number(b).toLocaleString('en-US')}</td><td class="c">${s}</td></tr>`}).join('')+`</tbody></table>`;
-  return {head:head+tbl,items:[],tail:tailMoney(C,true)}}
+  return {head:head+tbl,items:[],tail:[tailMoney(C,false,true),tailSig(C)]}}
 function thDateS(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return `${d} ${TMS[m-1]} ${String(y+543).slice(-2)}`}
 function blocksItem(C,r){const inst=C.inst,u=esc(r.it.unit),o=r.o,R=rules();const k=insCalcIndex(C);
   const nth=r.prevCnt+1;
@@ -2913,7 +2915,7 @@ function thdHtml(html){return html.replace(/>([^<]*)</g,(m,t)=>'>'+thd(t)+'<')}
 /* pagination */
 function paginate(head,items,tail,fix){
   const ms=$('measure'),[mt,mr,mb,ml]=IPAD,iw=(210-ml-mr)*MM,ih=(297-mt-mb)*MM-26;
-  const blocks=[head,...items,tail];
+  const blocks=[head,...items,...[].concat(tail)];
   ms.innerHTML=`<div class="ipaper" style="width:${iw}px">${blocks.map(b=>`<div class="blk">${b}</div>`).join('')}</div>`;
   const el=ms.firstElementChild,kids=[...el.children],hs=kids.map((k,i)=>(i<kids.length-1?kids[i+1].offsetTop:el.scrollHeight)-k.offsetTop);
   const pages=[];let cur=[],used=0;
@@ -4505,7 +4507,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 51 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 52 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4534,7 +4536,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 51 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 52 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
