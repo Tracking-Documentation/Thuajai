@@ -668,7 +668,12 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
 .ipaper table.ib tbody tr:not(:last-child) td{border-bottom:0}
 .ipaper table.ib tbody tr+tr td{border-top:0}
 .ipaper table.ib tbody tr:last-child td{border-bottom:var(--bw,.6px) solid #000}
-.ipaper table.loc tr.tall td{height:240px}
+.ipaper table.loc tr.tall td{height:200px}
+.ipaper table.loc.multi tr.locr td:not(.nt){border-bottom:0;border-top:0}.ipaper table.loc.multi tr.lfill td{height:8px;border-top:0}.ipaper table.loc tr.lsum td{border-top:var(--bw,.6px) solid #000}
+.ipaper table.loc td.nt{vertical-align:top}.ipaper .nl{display:grid;grid-template-columns:1.6em 1fr}
+.ipaper .ihd2{display:grid;grid-template-columns:2.2em 9.4em 1fr;margin:0 0 2px 1.4em}
+.ipaper .iattn{text-align:right;font-weight:700;margin:-6px 0 0}
+.ipaper .bbox{border:var(--bw,.6px) solid #000;text-align:center;font-weight:700;margin:2px 18% 4px;padding:0 6px}
 .ipaper table.loc tbody tr:last-child td{border-top:var(--bw,.6px) solid #000}
 .ipaper .ihd{display:grid;grid-template-columns:7.5em 2.4em 1fr;padding-left:3.2em;margin-top:18px}
 .ipaper .kv{display:grid;grid-template-columns:1fr 10em 12em;row-gap:2px}
@@ -1007,6 +1012,8 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
       <label class="check" style="align-self:end"><input type="checkbox" id="iv_final"> เป็นงวดสุดท้าย (คำนวณจากบัญชีถัวจ่าย)</label>
       <label class="check" style="align-self:end"><input type="checkbox" id="iv_bal"> ถัวจ่ายแล้ว (แสดงค่างานหลังถัวจ่ายในหน้ารายการ)</label>
       <label class="check" style="align-self:end" id="lbRefund"><input type="checkbox" id="iv_refund"> คืนเงินประกันผลงานที่หักไว้ทุกงวด (งวดสุดท้าย)</label>
+      <label class="f" id="lbBalNo">หนังสืออนุมัติถัวจ่าย เลขที่<input id="iv_balNo" placeholder="สทล.17.1/4654"></label>
+      <label class="f" id="lbBalDate">หนังสืออนุมัติถัวจ่าย ลงวันที่<input id="iv_balDate" type="date"><span class="hint">ใช้เขียนหมายเหตุในหน้าค่างานแยกรายการ</span></label>
       <label class="f">หนังสือขอส่งงาน เลขที่<input id="iv_letterNo" placeholder="ซอ xxx/2569"></label>
       <label class="f">หนังสือขอส่งงาน ลงวันที่<input id="iv_letterDate" type="date"></label>
       <label class="f">ทำการแล้วเสร็จ ตั้งแต่วันที่<input id="iv_doneDate" type="date"><span class="hint">ใช้คำนวณค่าปรับ (ส่งงานเกินกำหนดกี่วัน)</span></label>
@@ -2556,11 +2563,11 @@ function penText(k){
 
 /* ---- form ---- */
 const IPF=['defLoc','csName','csTitle','wClause','wYears','pClause','office','phone','memoPrefix','legal'];
-const IVF=['no','month','letterNo','letterDate','doneDate','inspDate','inspTime','inspPlace','inspDur','mtgDate','mtgTime','mtgDur','mtgPlace','mtgNo','recorder','tests','mtgOther','ret','adv','wEnd','ctlDate','memoNo','memoDate','cond','penText'];
+const IVF=['no','month','balNo','balDate','letterNo','letterDate','doneDate','inspDate','inspTime','inspPlace','inspDur','mtgDate','mtgTime','mtgDur','mtgPlace','mtgNo','recorder','tests','mtgOther','ret','adv','wEnd','ctlDate','memoNo','memoDate','cond','penText'];
 function fillIns(){
   insOf();planSeed();demoScrub();const ins=insOf();ins.cur=Math.min(ins.cur||0,ins.list.length-1);const inst=ins.list[ins.cur];
   IPF.forEach(k=>$('ip_'+k).value=ins[k]??'');IVF.forEach(k=>$('iv_'+k).value=inst[k]??'');
-  $('iv_final').checked=!!inst.final;$('iv_bal').checked=!!inst.bal;$('iv_refund').checked=!!inst.refund;$('lbRefund').hidden=!inst.final;renderPenBox();
+  $('iv_final').checked=!!inst.final;$('iv_bal').checked=!!inst.bal;$('iv_refund').checked=!!inst.refund;$('lbRefund').hidden=!inst.final;$('lbBalNo').hidden=$('lbBalDate').hidden=!inst.bal;renderPenBox();
   $('instSeg').innerHTML=ins.list.map((x,j)=>`<button type="button" data-inst="${j}" aria-pressed="${j===ins.cur}">งวดที่ ${esc(x.no)}${x.final?' (งวดสุดท้าย)':''}</button>`).join('');
   $('bInstDel').disabled=ins.list.length<2;
   planSeed();renderInsTable();renderDy();renderPlan();renderWk();renderSt();renderPn();renderPw();renderPf();try{renderQc()}catch(e){console.warn(e)}setSec(insSec,true);renderIns();
@@ -2569,13 +2576,13 @@ function growTA(t){t.style.height='auto';t.style.height=Math.max(76,t.scrollHeig
 function renderInsTable(){
   const ins=insOf(),k=ins.cur,inst=ins.list[k],C=insCalc(k);
   $('itbl').innerHTML=`<thead><tr><th>ลำดับ</th><th style="min-width:230px;text-align:left">รายการ</th><th>หน่วย</th><th>ราคา/หน่วย</th><th>ปริมาณ${inst.bal?'หลังถัวจ่าย':'ตามสัญญา'}</th>
-    <th>เบิกแล้ว<br>(ปริมาณ)</th><th>เบิกแล้ว<br>(บาท)</th><th>ปริมาณงวดนี้</th><th>เงินงวดนี้ (บาท)</th><th>คงเหลือ (บาท)</th><th style="min-width:160px">ที่ตั้ง กม.</th><th style="min-width:360px">หมายเหตุ / ผลการทดลอง</th></tr></thead><tbody>`+
+    <th>เบิกแล้ว<br>(ปริมาณ)</th><th>เบิกแล้ว<br>(บาท)</th><th>ปริมาณงวดนี้</th><th>เงินงวดนี้ (บาท)</th><th>คงเหลือ (บาท)</th><th style="min-width:220px">ที่ตั้ง กม.<br><small style="font-weight:400">1 แห่ง/บรรทัด · “= ปริมาณ” ได้</small></th><th style="min-width:360px">หมายเหตุ / ผลการทดลอง</th></tr></thead><tbody>`+
   C.rows.map(r=>{const o=r.o,tot=inst.bal&&o.valid?o.a:(o.valid?o.c:0);
     return `<tr data-ii="${r.i}" class="${r.bad?'sev-e':Math.abs(r.amt)>0.004?'on':''}"><td class="c">${r.i+1}</td><td>${esc(r.it.desc)}</td><td class="c">${esc(r.it.unit)}</td><td class="r">${fm(r.p)}</td>
     <td class="r">${fq(tot)}</td><td class="r dim">${fq(r.prevQty)}</td><td class="r dim">${fmd(r.prevAmt)}</td>
     <td>${inst.final?`<span class="calc">${fq(r.qty)}</span>`:`<input class="num" data-iq="qty" id="iq${r.i}" inputmode="decimal" value="${esc((inst.q[iid(r.i)]||{}).qty||'')}" style="width:100px">`}</td>
     <td class="r"><b>${fmd(r.amt)}</b></td><td class="r ${r.remain<-0.004?'minus':''}">${fmd(r.remain)}</td>
-    <td><input data-iq="loc" id="il${r.i}" value="${esc((inst.q[iid(r.i)]||{}).loc||'')}" placeholder="${esc(r.loc)}"></td><td><textarea data-iq="note" id="in${r.i}" rows="3">${esc(r.note)}</textarea></td></tr>`}).join('')+
+    <td><textarea data-iq="loc" id="il${r.i}" rows="2" placeholder="${esc(r.loc||'1 แห่งต่อ 1 บรรทัด เช่น 20+520 - 20+550 RT. = 820')}" title="1 แห่งต่อ 1 บรรทัด · ใส่ = ปริมาณ ท้ายบรรทัดได้ เช่น 20+520 - 20+550 RT. = 820">${esc((inst.q[iid(r.i)]||{}).loc||'')}</textarea></td><td><textarea data-iq="note" id="in${r.i}" rows="3">${esc(r.note)}</textarea></td></tr>`}).join('')+
   `</tbody><tfoot><tr><td colspan="8" class="r">รวมงวดนี้ ${C.billed.length} รายการ</td><td class="r">${fm(C.gross)}</td><td colspan="3"></td></tr></tfoot>`;
   requestAnimationFrame(()=>$('itbl').querySelectorAll('textarea').forEach(growTA));
 }
@@ -2631,11 +2638,11 @@ function renderIns(){
   renderInsDocs(C);renderSecInfo();
 }
 IPF.forEach(k=>$('ip_'+k).addEventListener('input',e=>{insOf()[k]=e.target.value;renderInsTable();renderIns();save()}));
-IVF.forEach(k=>$('iv_'+k).addEventListener('input',e=>{const ins=insOf();ins.list[ins.cur][k]=e.target.value;if(k==='no')fillSegOnly();renderInsTable();renderIns();save()}));
+IVF.forEach(k=>$('iv_'+k).addEventListener(k==='balDate'?'change':'input',e=>{const ins=insOf();ins.list[ins.cur][k]=e.target.value;if(k==='no')fillSegOnly();renderInsTable();renderIns();save()}));
 function fillSegOnly(){const ins=insOf();$('instSeg').innerHTML=ins.list.map((x,j)=>`<button type="button" data-inst="${j}" aria-pressed="${j===ins.cur}">งวดที่ ${esc(x.no)}${x.final?' (งวดสุดท้าย)':''}</button>`).join('')}
 $('iv_final').addEventListener('change',e=>{const ins=insOf(),inst=ins.list[ins.cur];inst.final=e.target.checked;if(inst.final){inst.bal=true;$('iv_bal').checked=true;inst.refund=true;$('iv_refund').checked=true}$('lbRefund').hidden=!inst.final;fillSegOnly();renderInsTable();renderIns();save()});
 $('iv_refund').addEventListener('change',e=>{const ins=insOf();ins.list[ins.cur].refund=e.target.checked;renderIns();save()});
-$('iv_bal').addEventListener('change',e=>{const ins=insOf();ins.list[ins.cur].bal=e.target.checked;renderInsTable();renderIns();save()});
+$('iv_bal').addEventListener('change',e=>{const ins=insOf();ins.list[ins.cur].bal=e.target.checked;$('lbBalNo').hidden=$('lbBalDate').hidden=!e.target.checked;renderInsTable();renderIns();save()});
 $('instSeg').addEventListener('click',e=>{const b=e.target.closest('[data-inst]');if(!b)return;if(insEditMode){toast('กดบันทึกหรือยกเลิกการแก้ไขก่อน');return}insOf().cur=+b.dataset.inst;fillIns();save()});
 $('bInstAdd').addEventListener('click',()=>{const ins=insOf(),L=ins.list,last=L[L.length-1];
   const fin=last.final&&L.length>0;const prev=fin?(L[L.length-2]||null):last;
@@ -2720,24 +2727,35 @@ function blocksBill(C){const inst=C.inst;
   const tbl=`<table class="ib"><thead><tr><th rowspan="2" style="width:12%">ลำดับที่</th><th rowspan="2">รายการ</th><th colspan="2">จำนวนเงิน</th></tr><tr><th style="width:17%">บาท</th><th style="width:7%">สต.</th></tr></thead><tbody>`+
    C.billed.map(r=>{const [b,s]=r2(Math.abs(r.amt)).toFixed(2).split('.');return `<tr><td class="c">${r.i+1}.</td><td>${esc(r.it.desc)}</td><td class="r">${r.amt<0?'-':''}${Number(b).toLocaleString('en-US')}</td><td class="c">${s}</td></tr>`}).join('')+`</tbody></table>`;
   return {head:head+tbl,items:[],tail:tailMoney(C,true)}}
+function thDateS(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);return `${d} ${TMS[m-1]} ${String(y+543).slice(-2)}`}
 function blocksItem(C,r){const inst=C.inst,u=esc(r.it.unit),o=r.o,R=rules();const k=insCalcIndex(C);
   const nth=r.prevCnt+1;
   const T=payTiers(r,inst,R);const tier=o.valid&&inst.bal&&(T.t2>1e-9||T.t3>1e-9||T.oh>0.004)?`<div class="tier" style="text-align:right">(ค่างานที่ทำได้ ${fq(T.t1)} × ${fm(o.p)}${T.t2>1e-9?` + ตามสัญญาข้อ ${R.cl}.1 ${fq(T.t2)} × ${fm(o.p2)}`:''}${T.t3>1e-9?` + ตามสัญญาข้อ ${R.cl}.2 ${fq(T.t3)} × ${fm(o.p3)}`:''}${T.oh>0.004?` + ค่าชดเชยตามสัญญาข้อ ${R.cl}.3 ${fm(T.oh)}`:''})</div>`:'';
-  const notes=esc(r.note).replace(/\n/g,'<br>');
-  return `<div class="ipaper"><div class="ihd"><span class="b">ค่างานลำดับที่</span><span class="b">${r.i+1}</span><span class="b">${esc(r.it.desc)}</span></div>
-   ${headIntro(C)}<p class="ind0">นำส่งมอบงานครั้งที่ ${esc(inst.no)} เดือน ${esc(inst.month||'....................')} ส่งมอบงานตามรายการนี้ครั้งที่ ${nth}</p>
-   <table class="ib loc"><thead><tr><th style="width:11%">ลำดับที่</th><th style="width:31%">กม. - กม.</th><th style="width:18%">ปริมาณที่ทำได้<br>(${u})</th><th>หมายเหตุ</th></tr></thead>
-    <tbody><tr class="tall"><td class="c">1</td><td>${esc(r.loc)}</td><td class="r">${fq(r.qty)}</td><td>${notes}</td></tr>
-    <tr><td></td><td class="c b">รวม</td><td class="r b">${fq(r.qty)}</td><td></td></tr></tbody></table>
+  /* หมายเหตุ: ใช้ที่ผู้ควบคุมงานพิมพ์ + เพิ่มเลขหนังสืออนุมัติถัวจ่ายอัตโนมัติ แล้วเรียงเลข 1) 2) 3) */
+  let NL=String(r.note||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^(\d+\)|[-•])\s*/,''));
+  if(inst.bal&&o.valid&&(inst.balNo||inst.balDate)&&!NL.some(x=>/อนุมัติถัวจ่าย/.test(x)))NL.splice(Math.min(1,NL.length),0,`ได้รับอนุมัติถัวจ่าย ที่ ${inst.balNo||'..........'} ลว. ${inst.balDate?thDateS(inst.balDate):'..........'}`);
+  const notes=NL.map((x,j)=>`${NL.length>1?(j+1)+') ':''}${esc(x)}`).join('<br>');
+  /* ที่ตั้ง: 1 แห่งต่อบรรทัด ใส่ “= ปริมาณ” ท้ายบรรทัดได้ */
+  const LL=String(r.loc||'').split('\n').map(x=>x.trim()).filter(Boolean).reduce((a,x)=>{const prev=a[a.length-1];if(prev&&/^แห่งที่\s*\d+\s*$/.test(prev))a[a.length-1]=x;else a.push(x);return a},[]).map(x=>{const m=x.match(/^(.*?)(?:\s*=\s*|\t+)([\d,]+(?:\.\d+)?)\s*$/);return m?{t:m[1].trim(),q:parse(m[2].replace(/,/g,''))}:{t:x,q:null}});
+  const multi=LL.length>1||LL.some(x=>x.q!=null),sumQ=LL.reduce((t,x)=>t+(x.q||0),0),hasQ=LL.some(x=>x.q!=null);
+  const locRows=multi?LL.map((x,j)=>`<tr class="locr"><td class="c">${j+1}</td><td>แห่งที่ ${j+1}<br>&nbsp;&nbsp;&nbsp;&nbsp;${esc(x.t.replace(/^แห่งที่\s*\d+\s*/,''))}</td><td class="r"><br>${x.q!=null?fq(x.q):''}</td>${j===0?`<td rowspan="${LL.length+1}" class="nt">${notes}</td>`:''}</tr>`).join('')+`<tr class="lfill"><td></td><td></td><td></td></tr>`
+    :`<tr class="tall"><td class="c">1</td><td>${esc(r.loc)}</td><td class="r">${fq(r.qty)}</td><td class="nt">${notes}</td></tr>`;
+  const sumRows=multi&&hasQ?`<tr class="lsum"><td></td><td class="c b">รวม</td><td class="r b">${fq(sumQ)}</td><td></td></tr>${Math.abs(sumQ-r.qty)>1e-6?`<tr class="lsum"><td></td><td class="c b">คิดให้</td><td class="r b">${fq(r.qty)}</td><td></td></tr>`:''}`
+    :`<tr><td></td><td class="c b">รวม</td><td class="r b">${fq(r.qty)}</td><td></td></tr>`;
+  const mon=String(inst.month||'').trim().replace(/\s(25\d\d)$/,' พ.ศ. $1');
+  return `<div class="ipaper"><div class="iattn">เอกสารแนบใบรับรองผลการปฏิบัติงาน ${esc(inst.no)}</div><div class="ihd2 b"><span>${C.billed.indexOf(r)+1}</span><span>ค่างานรายการที่ ${r.i+1}</span><span>${esc(r.it.desc)}</span></div>
+   ${headIntro(C)}<p class="ind0">นำส่งมอบงานครั้งที่ ${esc(inst.no)}${inst.final?' (สุดท้าย)':''} ประจำเดือน ${esc(mon||'....................')} ส่งงานตามรายการนี้ครั้งที่ ${nth}</p>
+   <table class="ib loc${multi?' multi':''}"><thead><tr><th style="width:9%">ลำดับที่</th><th style="width:35%">กม. - กม.</th><th style="width:17%">ปริมาณที่ทำได้<br>(${u})</th><th>หมายเหตุ</th></tr></thead>
+    <tbody>${locRows}${sumRows}</tbody></table>
    <div class="kv">
     <span>ผลงานที่ทำได้ตั้งแต่ต้นจนถึงครั้งที่แล้ว</span><span></span><span class="n">${fq(r.prevQty)} ${u}</span>
     <span>ผลงานที่ทำได้ในครั้งนี้</span><span></span><span class="n">${fq(r.qty)} ${u}</span>
-    <span>ค่างานในสัญญาตามรายการ</span><span>ราคา ${u} ละ</span><span class="n">${fm(r.p)} บาท</span>
+    <span>ค่างานในสัญญาตามรายการราคา</span><span>${u} ละ</span><span class="n">${fm(r.p)} บาท</span>
     <span>ค่างานในครั้งนี้คิดเป็นเงิน</span><span></span><span class="n">${fm(r.amt)} บาท</span></div>${tier}
-   <div class="ctr b" style="margin:4px 0 8px">(เงิน${bahtText(r.amt)})</div>
+   <div class="bbox">(${bahtText(r.amt)})</div>
    <div class="kv2">
     <span>ค่างานในสัญญาตามรายการนี้ทั้งหมดมี</span><span class="n">${fq(o.valid?o.c:0)}</span><span class="un">${u}</span><span>เป็นเงิน</span><span class="n">${fmd(o.valid?o.ca:0)} บาท</span>
-    <span>ค่างานที่ได้รับการถัวจ่ายแล้วทั้งหมดมี</span><span class="n">${inst.bal&&o.valid?fq(o.a):'-'}</span><span class="un">${u}</span><span>เป็นเงิน</span><span class="n">${inst.bal&&o.valid?fmd(o.aa):'-'} บาท</span>
+    <span>ค่างานที่ได้รับถัวจ่ายแล้วทั้งหมดมี</span><span class="n">${inst.bal&&o.valid?fq(o.a):'-'}</span><span class="un">${u}</span><span>เป็นเงิน</span><span class="n">${inst.bal&&o.valid?fmd(o.aa):'-'} บาท</span>
     <span>ได้รับเงินค่างานตามรายการนี้ไปแล้ว</span><span class="n">${r.prevCnt||'-'}</span><span class="un">ครั้ง</span><span>เป็นเงิน</span><span class="n">${fmd(r.prevAmt)} บาท</span>
     <span>คงเหลือจ่ายสำหรับครั้งนี้และครั้งต่อไป</span><span></span><span></span><span>เป็นเงิน</span><span class="n">${fm(rr2(r.base-r.prevAmt))} บาท</span></div>
    ${sigBlock('mt')}</div>`}
@@ -4487,7 +4505,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 50 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 51 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4516,7 +4534,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 50 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 51 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
