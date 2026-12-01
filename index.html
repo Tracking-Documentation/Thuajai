@@ -645,6 +645,9 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
 .ipaper .n{text-align:right;font-variant-numeric:tabular-nums}
 .ipaper .c{text-align:center}
 .ipaper .tier{font-size:12px;padding-left:1.4em;color:#222}
+.ipaper .p1 .pt .pn{display:inline-block;min-width:1.4em}
+.ipaper .pl.pl3{grid-template-columns:13.8em 5.4em 3.8em 2.4em 6.5em 3.6em 7em 1.6em;padding-left:0;margin-left:-.6em}
+.clprev{font-size:.86rem;color:var(--muted);background:var(--sunk);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.6}.clprev b{color:var(--ink)}
 .ipaper .money{display:grid;grid-template-columns:13.5em 7em 7em 4.4em 9.2em 2.4em;align-items:baseline;row-gap:3px;margin:8px 0 4px;padding-left:1.8em}
 .ipaper .money .sp3{grid-column:span 3}
 .ipaper .rmk{display:grid;grid-template-columns:5.4em 1fr;gap:4px;margin-top:6px}
@@ -1187,15 +1190,18 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
   </section>
 
   <section class="panel calc-only">
-    <h2><span class="n">2</span>เกณฑ์ถัวจ่าย</h2>
+    <h2><span class="n">2</span>เกณฑ์ถัวจ่าย — ตามสัญญาข้อ <span id="r_clT">4</span> (ก) ค่าจ้างและการจ่ายเงิน</h2>
     <div class="grid">
-      <label class="f">Underrun ต่ำกว่า (% ของปริมาณสัญญา)<input id="r_under" class="num" inputmode="decimal"></label>
-      <label class="f">จ่ายราคาเต็มไม่เกิน (%)<input id="r_lim1" class="num" inputmode="decimal"></label>
-      <label class="f">ช่วงที่ 2 ไม่เกิน (%)<input id="r_lim2" class="num" inputmode="decimal"></label>
-      <label class="f">ช่วงที่ 2 จ่าย (% ของราคาต่อหน่วย)<input id="r_pay2" class="num" inputmode="decimal"></label>
-      <label class="f">ส่วนที่เกินช่วงที่ 2 จ่าย (%)<input id="r_pay3" class="num" inputmode="decimal"></label>
+      <label class="f">ข้อสัญญา “ค่าจ้างและการจ่ายเงิน”<input id="r_cl" class="num" inputmode="decimal" placeholder="4"><span class="hint">ใช้เขียน “ตามสัญญาข้อ 4.1 / 4.2 / 4.3”</span></label>
+      <label class="f">จ่ายราคาเต็มไม่เกิน (% ของปริมาณสัญญา)<input id="r_lim1" class="num" inputmode="decimal"></label>
+      <label class="f">ข้อ .1 ส่วนที่เกิน …% แต่ไม่เกิน (%)<input id="r_lim2" class="num" inputmode="decimal"></label>
+      <label class="f">ข้อ .1 จ่ายในอัตรา (% ของราคาต่อหน่วย)<input id="r_pay2" class="num" inputmode="decimal"></label>
+      <label class="f">ข้อ .2 ส่วนที่เกิน …% จ่ายในอัตรา (%)<input id="r_pay3" class="num" inputmode="decimal"></label>
+      <label class="f">ข้อ .3 ทำได้น้อยกว่า (% ของปริมาณสัญญา)<input id="r_under" class="num" inputmode="decimal"></label>
+      <label class="f">ข้อ .3 ค่าชดเชย Overhead & Mobilization (% ของผลต่าง)<input id="r_oh" class="num" inputmode="decimal" placeholder="17"></label>
     </div>
-    <label class="check"><input type="checkbox" id="r_waive"> ผู้รับจ้างยินยอมไม่ขอรับค่าชดเชย (Overhead and Mobilization) ทุกรายการ — ถ้าไม่ติ๊ก ระบบจะเตือนรายการ Underrun ให้คำนวณค่าชดเชย</label>
+    <div class="clprev" id="r_prev"></div>
+    <label class="check"><input type="checkbox" id="r_waive"> ผู้รับจ้างยินยอมไม่ขอรับค่าชดเชย (Overhead and Mobilization) ทุกรายการ — ถ้าไม่ติ๊ก ระบบจะคิดค่าชดเชยตามข้อ .3 และจ่ายในงวดสุดท้าย</label>
     <div class="note">ราคาต่อหน่วยของช่วงที่ 2 และ 3 ปัดเป็นทศนิยม 2 ตำแหน่งก่อนคูณปริมาณ (เช่น 25.81 × 90% = 23.23) จำนวนเงินแต่ละช่วงปัด 2 ตำแหน่ง</div>
   </section>
 
@@ -1529,7 +1535,7 @@ function thDate(iso){if(!iso)return '';const [y,m,d]=iso.split('-').map(Number);
 function daysBetween(a,b){if(!a||!b)return NaN;return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5)+1}
 
 /* ---- calc ---- */
-function rules(){const r=S.r;return{under:parse(r.under),lim1:parse(r.lim1),lim2:parse(r.lim2),pay2:parse(r.pay2),pay3:parse(r.pay3)}}
+function rules(){const r=S.r;return{under:parse(r.under),lim1:parse(r.lim1),lim2:parse(r.lim2),pay2:parse(r.pay2),pay3:parse(r.pay3),oh:isBlank(r.oh)?17:parse(r.oh),cl:String(r.cl||'').trim()||'4',waive:!!r.waive}}
 function calcItem(it,R){
   const p=parse(it.price),c=isBlank(it.cq)?0:parse(it.cq),a=isBlank(it.aq)?0:parse(it.aq);
   const o={p,c,a,valid:!isNaN(p)&&!isNaN(c)&&!isNaN(a)&&p>=0&&c>=0&&a>=0};
@@ -1545,6 +1551,7 @@ function calcItem(it,R){
   o.a1=r2(o.q1*p); o.a2=r2(o.q2*o.p2); o.a3=r2(o.q3*o.p3);
   o.aa=r2(o.a1+o.a2+o.a3);
   o.dq=r3(a-c); o.d=r2(o.aa-o.ca);
+  o.oh=(!R.waive&&c>0&&a<c*R.under/100&&!isNaN(R.oh))?r2((c-a)*p*R.oh/100):0;
   o.band=o.empty?'':o.isNew?'new':o.cancel?'cancel':o.q3>0?'over2':o.q2>0?'over1':o.under?'under':'';
   return o;}
 
@@ -1591,7 +1598,7 @@ function update(){
   }
 
   // items
-  let tCA=0,tAA=0,inc=0,dec=0,incN=0,decN=0,newSum=0,newN=0,cancelSum=0;
+  let tCA=0,tAA=0,inc=0,dec=0,incN=0,decN=0,newSum=0,newN=0,cancelSum=0;let ohSum=0,ohN=0;
   const rows=$('tb').children;
   const rulesOk=!rbad.length&&R.lim2>R.lim1;
   S.items.forEach((it,i)=>{
@@ -1622,15 +1629,18 @@ function update(){
     if(o.isNew){newSum+=o.aa;newN++;add('w',where,`รายการเพิ่มใหม่ (ไม่มีในสัญญา) ${fm(o.aa)} บาท`,'ต้องมีการแก้ไขสัญญา/คำสั่งเปลี่ยนแปลงงาน และตกลงราคาต่อหน่วยรองรับ แนบหลักฐานประกอบ',i);mark('w')}
     if(o.cancel){cancelSum+=o.ca;add('w',where,`ยกเลิกทั้งรายการ ลดลง ${fm(o.ca)} บาท`,'ควรมีการอนุมัติยกเลิกรายการรองรับ แนบหลักฐานประกอบ',i);mark('w');
       if(!/ยกเลิก/.test(it.note)){add('i',where,'หมายเหตุยังไม่ได้ระบุว่ายกเลิกรายการ','พิมพ์ "ยกเลิกรายการ" ในช่องหมายเหตุ',i);mark('i')}}
-    if(o.under&&!o.cancel){add(S.r.waive?'i':'w',where,`ปริมาณ Underrun ${fm(o.pct,3)}% (ต่ำกว่า ${R.under}%)`,S.r.waive?'ผู้รับจ้างยินยอมไม่ขอรับค่าชดเชยแล้ว ตรวจว่ามีหนังสือยินยอมแนบ':'ต้องพิจารณาค่าชดเชยตามเงื่อนไขสัญญา หรือขอหนังสือยินยอมไม่ขอรับ',i);mark(S.r.waive?'i':'w')}
-    if(o.cancel&&!S.r.waive){add('w',where,'รายการยกเลิกถือเป็น Underrun 0%','พิจารณาค่าชดเชยตามเงื่อนไขสัญญา',i);mark('w')}
-    if(o.q3>0){add('i',where,`Overrun ${fm(o.pct,3)}% เกิน ${R.lim2}% — จ่ายส่วนเกินในอัตรา ${R.pay3}%`,'ตรวจเหตุผลที่ปริมาณเพิ่มมาก และบันทึกการวัดปริมาณในสนาม',i);mark('i')}
+    if((o.under||o.cancel)&&S.r.waive){add('i',where,`ปริมาณ ${o.cancel?'ยกเลิกทั้งรายการ (0%)':fm(o.pct,3)+'%'} ต่ำกว่า ${R.under}% (สัญญาข้อ ${R.cl}.3)`,'ผู้รับจ้างยินยอมไม่ขอรับค่าชดเชยแล้ว ตรวจว่ามีหนังสือยินยอมแนบ',i);mark('i')}
+    if(o.oh>0){ohSum+=o.oh;ohN++;add('w',where,`ต่ำกว่า ${R.under}% → ค่าชดเชย Overhead & Mobilization ตามสัญญาข้อ ${R.cl}.3 = ${R.oh}% × (${fm(o.c,3)} − ${fm(o.a,3)}) × ${fm(o.p)} = ${fm(o.oh)} บาท`,'จ่ายในงวดสุดท้าย (ระบบรวมในงวดสุดท้ายให้แล้ว) — ถ้าผู้รับจ้างไม่ขอรับ ให้ติ๊ก “ยินยอมไม่ขอรับค่าชดเชย”',i);mark('w')}
+    if(o.q3>0){add('i',where,`Overrun ${fm(o.pct,3)}% เกิน ${R.lim2}% — ส่วนที่เกินจ่ายในอัตรา ${R.pay3}% (สัญญาข้อ ${R.cl}.2)`,'ตรวจเหตุผลที่ปริมาณเพิ่มมาก และบันทึกการวัดปริมาณในสนาม',i);mark('i')}
     if(/OH|UNDERRUN|underrun|ไม่ขอรับ/.test(it.note)&&!o.under&&!o.cancel){add('w',where,'หมายเหตุพูดถึง Underrun / ค่า OH แต่รายการนี้ไม่ได้ต่ำกว่าเกณฑ์','หมายเหตุอาจอยู่ผิดแถว ตรวจในไฟล์ต้นฉบับ',i);mark('w')}
     if(o.empty){add('i',where,'ปริมาณสัญญาและปริมาณในสนามเป็น 0 ทั้งคู่','ลบแถวนี้ถ้าไม่ใช้',i);mark('i')}
     tr.className=sev?'sev-'+sev:'';
   });
   tCA=r2(tCA);tAA=r2(tAA);inc=r2(inc);dec=r2(dec);
   $('f_ca').textContent=fm(tCA);$('f_aa').textContent=fm(tAA);
+  if(ohSum>0)add('i','ผลถัวจ่าย',`ค่าชดเชย Overhead & Mobilization (สัญญาข้อ ${R.cl}.3) ${ohN} รายการ รวม ${fm(r2(ohSum))} บาท — จ่ายในงวดสุดท้าย แยกจากค่างานหลังถัวจ่าย`,'');
+  {const ok=[R.under,R.lim1,R.lim2,R.pay2,R.pay3].every(v=>!isNaN(v));$('r_clT').textContent=R.cl;
+   $('r_prev').innerHTML=ok?`<b>ข้อ ${R.cl}.1</b> ปริมาณงานที่ทำเสร็จจริงในส่วนที่เกินกว่าร้อยละ ${R.lim1} แต่ไม่เกินร้อยละ ${R.lim2} ของปริมาณงานที่กำหนดไว้ในสัญญา จ่ายในอัตราร้อยละ ${R.pay2} ของราคาต่อหน่วย<br><b>ข้อ ${R.cl}.2</b> ส่วนที่เกินกว่าร้อยละ ${R.lim2} จ่ายในอัตราร้อยละ ${R.pay3} ของราคาต่อหน่วย<br><b>ข้อ ${R.cl}.3</b> ทำเสร็จจริงน้อยกว่าร้อยละ ${R.under} จ่ายตามราคาต่อหน่วย และจ่ายเพิ่มชดเชยค่า overhead และ mobilization ร้อยละ ${R.oh} ของผลต่างปริมาณ × ราคาต่อหน่วย ในงวดสุดท้าย${R.waive?' — <i>ผู้รับจ้างยินยอมไม่ขอรับ</i>':''}<br><b>ข้อ ${R.cl}.4</b> เงินที่เพิ่มขึ้นตามข้อ ${R.cl}.1 / ${R.cl}.2 จ่ายในงวดสุดท้าย หรือก่อนงวดสุดท้ายตามที่ผู้ว่าจ้างเห็นสมควร`:''}
   const net=r2(tAA-tCA);$('f_d').textContent=fm(net);$('f_d').className='r '+(net>0?'plus':net<0?'minus':'');
 
   // header checks
@@ -1911,7 +1921,7 @@ function renderAlerts(list){
 
 /* ---- bind ---- */
 const HF=['no','date','round','contractor','project','loc','value','start','end','days','penrate','pendoc','remark','reasonInc','reasonDec'];
-const RF=['under','lim1','lim2','pay2','pay3'];
+const RF=['under','lim1','lim2','pay2','pay3','oh','cl'];
 function fillForm(){HF.forEach(k=>$('h_'+k).value=S.h[k]??'');RF.forEach(k=>$('r_'+k).value=S.r[k]??'');$('r_waive').checked=!!S.r.waive;$('cmp').innerHTML='';renderTable();renderSign();fillPS();update()}
 $('sigBody').addEventListener('input',e=>{const k=e.target.dataset.sk;if(!k)return;S.sign[+e.target.closest('tr').dataset.s][k]=e.target.value;update()});
 $('sigBody').addEventListener('click',e=>{const d=e.target.closest('[data-sdel]');if(!d)return;S.sign.splice(+d.dataset.sdel,1);renderSign();update()});
@@ -2497,7 +2507,7 @@ function insCalc(k){
     for(let j=0;j<k;j++){const c=instItem(j,i);if(Math.abs(c.qty)>1e-9||Math.abs(c.amt)>0.004){pq+=c.qty;pa+=c.amt;pc++}}
     pq=r6(pq);pa=rr2(pa);
     const me=instItem(k,i);
-    const base=inst.bal&&o.valid?o.aa:(o.valid?o.ca:0);
+    const base=inst.bal&&o.valid?rr2(o.aa+(inst.final?o.oh||0:0)):(o.valid?o.ca:0);
     return {i,it,o,p,prevQty:pq,prevAmt:pa,prevCnt:pc,qty:me.qty,amt:me.amt,auto:me.auto,base,remain:rr2(base-pa-me.amt),bad:me.bad,
       loc:locOf(k,i),note:(inst.q[iid(i)]&&inst.q[iid(i)].note!==undefined)?inst.q[iid(i)].note:DEF_NOTE};
   });
@@ -2517,7 +2527,7 @@ function instItem(k,i){
   if(inst.final){
     let pq=0,pa=0;for(let j=0;j<k;j++){const c=instItem(j,i);pq+=c.qty;pa+=c.amt}
     if(!o.valid)return{qty:0,amt:0,auto:true,bad:true};
-    return{qty:r6(o.a-pq),amt:rr2(o.aa-pa),auto:true};
+    return{qty:r6(o.a-pq),amt:rr2(o.aa+(o.oh||0)-pa),auto:true};
   }
   const qty=isBlank(q.qty)?0:parse(q.qty);const p=parse(it.price);
   if(isNaN(qty)||isNaN(p))return{qty:0,amt:0,bad:true};
@@ -2667,13 +2677,30 @@ function docIns(C){const h=S.h,ins=insOf(),inst=C.inst;const wEnd=inst.final?(in
   ${(()=>{const {chair,mem}=committee();return sgRows([{lh:'ผู้ส่งมอบ',role:'ผู้รับจ้าง',name:ins.csName||'..............................',pos:ins.csTitle},
      ...[chair,...mem].filter(Boolean).map((x,j)=>({lh:j===0?'ผู้รับมอบ':'',role:j===0?'ประธานกรรมการตรวจรับพัสดุ':'กรรมการตรวจรับพัสดุ',name:x.name,pos:x.pos}))])})()}</div>`]}
 function headIntro(C,extra){const inst=C.inst;return `<p class="ind">${introPara(C)}</p>${extra||''}`}
+/* แยกปริมาณงวดนี้ตามสัญญาข้อ x.1 / x.2 (งวดก่อนนับเป็นราคาเต็มก่อน) + ค่าชดเชย x.3 ในงวดสุดท้าย */
+function payTiers(r,inst,R){const o=r.o,p=r.p;
+  if(!o.valid||!inst.bal){const t1=r.qty;return {t1,t2:0,t3:0,p2:0,p3:0,a1:r.amt,a2:0,a3:0,oh:0,adj:0}}
+  let rem=Math.max(0,r.prevQty);const take=q=>{const t=Math.max(0,r6(q-rem));rem=Math.max(0,r6(rem-q));return t};
+  const t1=take(o.q1),t2=take(o.q2),t3=take(o.q3);
+  let a1=r2(t1*p),a2=r2(t2*o.p2),a3=r2(t3*o.p3);const oh=inst.final?(o.oh||0):0;
+  let adj=rr2(r.amt-(a1+a2+a3+oh));
+  /* เศษจากการปัดทศนิยม (ไม่เกิน 1 บาท) รวมเข้าช่วงสุดท้ายที่มีปริมาณ */
+  if(Math.abs(adj)<1){if(t3>1e-9)a3=rr2(a3+adj);else if(t2>1e-9)a2=rr2(a2+adj);else a1=rr2(a1+adj);adj=0}
+  return {t1,t2,t3,p2:o.p2,p3:o.p3,a1,a2,a3,oh,adj}}
 function blocksP137(C){const inst=C.inst,R=rules();
   const head=`<img class="garuda" src="${GARUDA}" alt="ตราครุฑ"><div class="t-u">ใบรับรองผลการปฏิบัติงาน</div>${headIntro(C)}
    <p class="ind0">จ่ายครั้งที่ ${esc(inst.no)} เดือน ${esc(inst.month||'....................')} ${instLabel(inst)}</p>
    <p class="ind">คณะกรรมการตรวจรับพัสดุ ผู้มีรายนามข้างท้ายนี้ได้พร้อมกันตรวจงาน ซึ่ง ${esc(S.h.contractor)} เป็นผู้รับจ้าง ทำการแล้วเสร็จ ดังรายการต่อไปนี้</p>`;
-  const items=C.rows.filter(r=>inst.bal||!(r.o.valid&&r.o.c===0)||Math.abs(r.amt)>0.004).map(r=>{const u=esc(r.it.unit);const o=r.o;
-    const tier=o.valid&&inst.bal&&(o.q2>0||o.q3>0)&&Math.abs(r.amt)>0.004?`<div class="tier">(คิดเงินตามบัญชีถัวจ่ายครั้งที่ ${esc(S.h.round)}: ไม่เกิน ${R.lim1}% ${fq(o.q1)} ${u} × ${fm(o.p)}${o.q2?` + เกิน ${R.lim1}–${R.lim2}% ${fq(o.q2)} ${u} × ${fm(o.p2)}`:''}${o.q3?` + เกิน ${R.lim2}% ${fq(o.q3)} ${u} × ${fm(o.p3)}`:''})</div>`:'';
-    return `<div class="p1"><div class="pt">${r.i+1}. ${esc(r.it.desc)}</div><div class="pl"><span>งานที่ทำได้</span><span class="u n">${fq(r.qty)}</span><span>${u} ราคา ${u} ละ</span><span class="u n">${fm(r.p)}</span><span>บาท เป็นเงิน</span><span class="u n">${fmd(r.amt)}</span><span>บาท</span></div>${tier}</div>`});
+  let nItem=0;
+  const items=C.rows.filter(r=>inst.bal||!(r.o.valid&&r.o.c===0)||Math.abs(r.amt)>0.004).map(r=>{const u=esc(r.it.unit);nItem++;
+    const T=payTiers(r,inst,R);
+    const line=(lab,q,pp,amt)=>`<span>${lab}</span><span class="u n">${fq(q)}</span><span>${u}</span><span>ราคา</span><span class="u n">${fm(pp)}</span><span>เป็นเงิน</span><span class="u n">${fmd(amt)}</span><span>บาท</span>`;
+    const ls=[line('ค่างานที่ทำได้',T.t1,r.p,T.a1)];
+    if(T.t2>1e-9)ls.push(line(`ค่างานที่ทำได้ตามสัญญาข้อ ${R.cl}.1 =`,T.t2,T.p2,T.a2));
+    if(T.t3>1e-9)ls.push(line(`ค่างานที่ทำได้ตามสัญญาข้อ ${R.cl}.2 =`,T.t3,T.p3,T.a3));
+    const oh=T.oh>0.004?`<div class="tier">ค่าชดเชย overhead และ mobilization ตามสัญญาข้อ ${R.cl}.3 = ${R.oh}% × (${fq(r.o.c)} − ${r.o.a?fq(r.o.a):'0'}) ${u} × ${fm(r.p)} = <b>${fm(T.oh)}</b> บาท</div>`:'';
+    const adj=Math.abs(T.adj)>0.004?`<div class="tier">ปรับปรุงส่วนต่างจากการเบิกงวดก่อน ${T.adj>0?'+':'−'}${fm(Math.abs(T.adj))} บาท (รวมรายการนี้ ${fm(r.amt)} บาท)</div>`:'';
+    return `<div class="p1"><div class="pt">${nItem}&nbsp;&nbsp; รายการที่ ${r.i+1}&nbsp; ${esc(r.it.desc)}</div><div class="pl pl3">${ls.join('')}</div>${oh}${adj}</div>`});
   return {head,items,tail:tailMoney(C,true)}}
 function tailMoney(C,withSig){const inst=C.inst;
   return `<div class="money">
@@ -2695,7 +2722,7 @@ function blocksBill(C){const inst=C.inst;
   return {head:head+tbl,items:[],tail:tailMoney(C,true)}}
 function blocksItem(C,r){const inst=C.inst,u=esc(r.it.unit),o=r.o,R=rules();const k=insCalcIndex(C);
   const nth=r.prevCnt+1;
-  const tier=o.valid&&inst.bal&&(o.q2>0||o.q3>0)?`<div class="tier" style="text-align:right">(คิดตามบัญชีถัวจ่ายครั้งที่ ${esc(S.h.round)}: ไม่เกิน ${R.lim1}% ${fq(o.q1)} × ${fm(o.p)}${o.q2?` + เกิน ${R.lim1}–${R.lim2}% ${fq(o.q2)} × ${fm(o.p2)}`:''}${o.q3?` + เกิน ${R.lim2}% ${fq(o.q3)} × ${fm(o.p3)}`:''})</div>`:'';
+  const T=payTiers(r,inst,R);const tier=o.valid&&inst.bal&&(T.t2>1e-9||T.t3>1e-9||T.oh>0.004)?`<div class="tier" style="text-align:right">(ค่างานที่ทำได้ ${fq(T.t1)} × ${fm(o.p)}${T.t2>1e-9?` + ตามสัญญาข้อ ${R.cl}.1 ${fq(T.t2)} × ${fm(o.p2)}`:''}${T.t3>1e-9?` + ตามสัญญาข้อ ${R.cl}.2 ${fq(T.t3)} × ${fm(o.p3)}`:''}${T.oh>0.004?` + ค่าชดเชยตามสัญญาข้อ ${R.cl}.3 ${fm(T.oh)}`:''})</div>`:'';
   const notes=esc(r.note).replace(/\n/g,'<br>');
   return `<div class="ipaper"><div class="ihd"><span class="b">ค่างานลำดับที่</span><span class="b">${r.i+1}</span><span class="b">${esc(r.it.desc)}</span></div>
    ${headIntro(C)}<p class="ind0">นำส่งมอบงานครั้งที่ ${esc(inst.no)} เดือน ${esc(inst.month||'....................')} ส่งมอบงานตามรายการนี้ครั้งที่ ${nth}</p>
@@ -4451,7 +4478,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 48 · 28 Nov 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 49 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4480,7 +4507,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 48 · 28 Nov 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 49 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
