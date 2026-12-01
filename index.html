@@ -1496,7 +1496,7 @@ function loadDB(){
 }
 function writeDB(){try{localStorage.setItem(DBKEY,JSON.stringify(DB))}catch(e){}}
 function curProj(){return DB.projects.find(p=>p.id===DB.cur)}
-function save(){const p=curProj();if(!p||!S)return;const j=JSON.stringify(S);if(j===lastJSON)return;
+function save(){_TM=null;const p=curProj();if(!p||!S)return;const j=JSON.stringify(S);if(j===lastJSON)return;
   const changed=lastJSON!=='';lastJSON=j;p.data=JSON.parse(j);if(changed)p.updated=Date.now();writeDB()}
 const $=id=>document.getElementById(id);
 function parse(v){if(v===null||v===undefined)return NaN;const s=String(v).replace(/[,\s]/g,'');if(s===''||s==='-')return NaN;return /^-?\d*\.?\d+$/.test(s)?Number(s):NaN}
@@ -2913,6 +2913,9 @@ function wkOf(){const ins=insOf();if(!S.wk)S.wk={};const W=S.wk;
   return W}
 const wkCur=()=>{const W=wkOf();return W.list[W.cur]||null};
 const wkPrefix=W=>W.prefix||`${S.demo?'xxx':'สทล.17 ขท.กระบี่'}/(${String(S.h.no||'').replace(/\s+/g,'')})/`;
+/* แคชผลคำนวณภายใน 1 รอบการทำงาน (ล้างอัตโนมัติเมื่อจบรอบ หรือเมื่อผู้ใช้กด/พิมพ์) — กันหน้าค้างเมื่อมีรายงานหลายสัปดาห์ */
+let _TM=null;function tmemo(){if(!_TM){_TM=new Map();queueMicrotask(()=>{_TM=null})}const sig=S?`${(S.wk&&S.wk.list||[]).length}|${(S.items||[]).length}|${(S.dly&&S.dly.list||[]).length}|${(S.ins&&S.ins.amends||[]).length}`:'';let e=_TM.get(S);if(!e||e.sig!==sig){e={sig};_TM.set(S,e)}return e}
+['input','change','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{_TM=null},true));
 function wkTotalDays(){return (parse(S.h.days)||0)+(insOf().amends||[]).reduce((t,a)=>t+(parse(a.days)||0),0)+stExtDays()}
 function wkRange(n){const st=S.h.start;if(!st||!(n>=1))return {from:'',to:''};const from=addDays(st,7*(n-1));return {from,to:addDays(from,6)}}
 function wkNew(n,prev){const r=wkRange(n);return {no:String(n),from:r.from,to:r.to,memoNo:'',memoDate:'',plan:'',act:'',planCum:'',actCum:'',q:{},
@@ -2920,11 +2923,15 @@ function wkNew(n,prev){const r=wkRange(n);return {no:String(n),from:r.from,to:r.
   _q:prev&&prev.q?Object.fromEntries(Object.entries(prev.q).filter(([k,v])=>parseFloat(v.qty)||v.km||v.side).map(([k,v])=>[k,{qty:'',km:v.km||'',side:v.side||''}])):{}}}
 const pct3=v=>(Math.round(v*1000)/1000).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
 function wkPlanOf(i){const w=wkOf().list[i];if(String(w.plan).trim()!=='')return parse(w.plan)||0;if(planOn()&&w.from&&w.to)return planAt(w.to)-planAt(addDays(w.from,-1));return 0}
-function wkCalc(j){const W=wkOf(),pOn=planOn();let pc=parse(W.basePlan)||0,ac=parse(W.baseAct)||0;
-  for(let i=0;i<=j;i++){const w=W.list[i];pc=String(w.planCum).trim()!==''?parse(w.planCum):String(w.plan).trim()!==''?pc+(parse(w.plan)||0):(pOn&&w.to?planAt(w.to):pc);ac=String(w.actCum).trim()!==''?parse(w.actCum):ac+wkActOf(i)}
-  const w=W.list[j],total=wkTotalDays(),el=S.h.start&&w.to?daysBetween(S.h.start,w.to):NaN;
-  const autoPc=String(w.plan).trim()===''&&pOn&&w.to?planAt(w.to):(j?wkCalcPrev(j-1).pc:parse(W.basePlan)||0)+wkPlanOf(j),autoAc=(j?wkCalcPrev(j-1).ac:parse(W.baseAct)||0)+wkActOf(j);
-  return {w,plan:wkPlanOf(j),act:wkActOf(j),autoAct:wkAutoAct(j),pc,ac,autoPc,autoAc,diff:ac-pc,total,el,rem:total-el}}
+function wkSeries(){const m=tmemo();if(m.ws)return m.ws;const W=wkOf(),pOn=planOn(),total=wkTotalDays();let pc=parse(W.basePlan)||0,ac=parse(W.baseAct)||0;const A=[];
+  W.list.forEach((w,i)=>{const prevPc=pc,prevAc=ac,plan=wkPlanOf(i),act=wkActOf(i);
+    pc=String(w.planCum).trim()!==''?parse(w.planCum):String(w.plan).trim()!==''?pc+(parse(w.plan)||0):(pOn&&w.to?planAt(w.to):pc);
+    ac=String(w.actCum).trim()!==''?parse(w.actCum):ac+act;
+    const autoPc=String(w.plan).trim()===''&&pOn&&w.to?planAt(w.to):prevPc+plan,autoAc=prevAc+act;
+    const el=S.h.start&&w.to?daysBetween(S.h.start,w.to):NaN;
+    A.push({w,plan,act,autoAct:wkAutoAct(i),pc,ac,autoPc,autoAc,diff:ac-pc,total,el,rem:total-el})});
+  return m.ws=A}
+function wkCalc(j){const r=wkSeries()[j];return r?{...r}:null}
 function wkCalcPrev(j){const c=wkCalc(j);return {pc:c.pc,ac:c.ac}}
 function wkStatusTxt(c){const d=Math.abs(c.diff);return Math.abs(c.diff)<0.0005?'เป็นไปตามแผน':`${c.diff<0?'ช้ากว่าแผน':'เร็วกว่าแผน'} ${pct3(d)} %`}
 function wkTimeTxt(c){if(!isFinite(c.el))return `(เวลาทำการตามสัญญา ${c.total||'....'} วัน)`;
@@ -2988,7 +2995,8 @@ const typed=v=>v!=null&&String(v).trim()!=='';
 function wkEffQ(k,id,A){const W=wkOf(),e=(W.list[k].q||{})[id]||{};if(typed(e.qty))return parse(e.qty)||0;A=A||dyWeekAgg(W.list[k]);return A.q[id]?A.q[id].qty:0}
 const wkProblem=w=>typed(w.problem)?w.problem:dyWeekAgg(w).probs.join('\n');
 const wkOtherRows=w=>(w.rows||[]).some(r=>String(r.work||'').trim())?w.rows:dyWeekAgg(w).rows;
-function wkItems(j){const W=wkOf(),R=rules(),val=parse(S.h.value)||0,bal=W.basis==='bal';const AG=W.list.map(w=>dyWeekAgg(w));
+function wkItems(j){const m=tmemo();m.wi=m.wi||{};if(m.wi[j])return m.wi[j];return m.wi[j]=wkItems0(j)}
+function wkItems0(j){const W=wkOf(),R=rules(),val=parse(S.h.value)||0,bal=W.basis==='bal';const AG=W.list.map(w=>dyWeekAgg(w));
   return S.items.map((it,i)=>{const o=calcItem(it,R),id=iid(i);const base=o.valid?(bal?o.a:o.c):0;const p=o.valid?o.p:0;
     let prev=0;for(let k=0;k<j;k++)prev+=wkEffQ(k,id,AG[k]);
     const e=(W.list[j].q||{})[id]||{},a=AG[j].q[id]||{};const qty=wkEffQ(j,id,AG[j]);const cum=prev+qty;const auto=!typed(e.qty)&&!!a.qty;
@@ -3513,7 +3521,8 @@ function plMonths(){const st=S.h.start,en=effEnd();if(!st||!en||en<st)return [];
     L.push({from:ms<st?st:ms,to:me>en?en:me,lab:`${TMS[m-1]} ${y+543}`});m++;if(m>12){m=1;y++}}return L}
 function plItems(){const R=rules();return S.items.map((it,i)=>{const o=calcItem(it,R);const v=o.valid?o.p*o.c:0;return {it,i,v}})}
 function plOf(){if(!S.plan)S.plan={date:'',ok:'',eng:''};return S.plan}
-function plCalc(){const M=plMonths(),I=plItems();const tot=I.reduce((t,x)=>t+x.v,0)||parse(S.h.value)||0;
+function plCalc(){const m=tmemo();if(m.pl)return m.pl;return m.pl=plCalc0()}
+function plCalc0(){const M=plMonths(),I=plItems();const tot=I.reduce((t,x)=>t+x.v,0)||parse(S.h.value)||0;
   const money=M.map((_,m)=>I.reduce((t,x)=>t+x.v*(parse((x.it.pl||[])[m])||0)/100,0));
   const pct=money.map(v=>tot?v/tot*100:0);let a=0;const acc=pct.map(p=>a+=p);
   const has=I.some(x=>(x.it.pl||[]).some(v=>parse(v)));return {M,I,tot,money,pct,acc,has}}
@@ -4478,7 +4487,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 49 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 50 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4507,7 +4516,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 49 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 50 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
