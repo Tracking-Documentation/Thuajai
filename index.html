@@ -652,6 +652,8 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
 .ipaper .money .sp3{grid-column:span 3}
 .ipaper .rmk{display:grid;grid-template-columns:5.4em 1fr;gap:4px;margin-top:6px}
 .ipaper .isig{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+#itbl input.num.auto::placeholder{color:var(--ink,#1e293b);font-weight:600;opacity:.75}#itbl input.num.ovr{border-color:var(--warn);background:var(--warn-bg)}
+.ovrn{font-size:.72rem;color:var(--warn);text-align:right;margin-top:2px}
 .ipaper .isig.mt{margin-top:28px}
 .ipaper .isig.tight{gap:10px;margin-top:24px}.ipaper .isig.tight .sgt{margin-top:2px}.ipaper .isig.tight .sgt .gap{height:14px}
 .ipaper .isig .c1{display:flex;justify-content:center}
@@ -2516,7 +2518,7 @@ function insCalc(k){
     pq=r6(pq);pa=rr2(pa);
     const me=instItem(k,i);
     const base=inst.bal&&o.valid?rr2(o.aa+(inst.final?o.oh||0:0)):(o.valid?o.ca:0);
-    return {i,it,o,p,prevQty:pq,prevAmt:pa,prevCnt:pc,qty:me.qty,amt:me.amt,auto:me.auto,base,remain:rr2(base-pa-me.amt),bad:me.bad,
+    return {i,it,o,ot:me.o2||o,ovr:!!me.ovr,autoQ:me.autoQ,p,prevQty:pq,prevAmt:pa,prevCnt:pc,qty:me.qty,amt:me.amt,auto:me.auto,base,remain:rr2(base-pa-me.amt),bad:me.bad,
       loc:locOf(k,i),note:(inst.q[iid(i)]&&inst.q[iid(i)].note!==undefined)?inst.q[iid(i)].note:DEF_NOTE};
   });
   const billed=rows.filter(r=>Math.abs(r.qty)>1e-9||Math.abs(r.amt)>0.004);
@@ -2535,7 +2537,12 @@ function instItem(k,i){
   if(inst.final){
     let pq=0,pa=0;for(let j=0;j<k;j++){const c=instItem(j,i);pq+=c.qty;pa+=c.amt}
     if(!o.valid)return{qty:0,amt:0,auto:true,bad:true};
-    return{qty:r6(o.a-pq),amt:rr2(o.aa+(o.oh||0)-pa),auto:true};
+    const autoQ=r6(o.a-pq);
+    /* แก้ปริมาณงวดสุดท้ายเองได้ (กรณีส่งงานได้น้อยกว่าที่ถัวจ่าย) — คิดเงินตามขั้นราคาของสัญญาจากปริมาณสะสมจริง */
+    if(!isBlank(q.qty)){const qq=parse(q.qty);if(isNaN(qq)||qq<0)return{qty:0,amt:0,auto:true,bad:true,autoQ};
+      const o2=calcItem({...it,aq:String(r6(pq+qq))},rules());
+      return{qty:r6(qq),amt:rr2(o2.aa+(o2.oh||0)-pa),auto:true,ovr:true,autoQ,o2,bad:qq>autoQ+1e-6}}
+    return{qty:autoQ,amt:rr2(o.aa+(o.oh||0)-pa),auto:true,autoQ};
   }
   const qty=isBlank(q.qty)?0:parse(q.qty);const p=parse(it.price);
   if(isNaN(qty)||isNaN(p))return{qty:0,amt:0,bad:true};
@@ -2581,7 +2588,7 @@ function renderInsTable(){
   C.rows.map(r=>{const o=r.o,tot=inst.bal&&o.valid?o.a:(o.valid?o.c:0);
     return `<tr data-ii="${r.i}" class="${r.bad?'sev-e':Math.abs(r.amt)>0.004?'on':''}"><td class="c">${r.i+1}</td><td>${esc(r.it.desc)}</td><td class="c">${esc(r.it.unit)}</td><td class="r">${fm(r.p)}</td>
     <td class="r">${fq(tot)}</td><td class="r dim">${fq(r.prevQty)}</td><td class="r dim">${fmd(r.prevAmt)}</td>
-    <td>${inst.final?`<span class="calc">${fq(r.qty)}</span>`:`<input class="num" data-iq="qty" id="iq${r.i}" inputmode="decimal" value="${esc((inst.q[iid(r.i)]||{}).qty||'')}" style="width:100px">`}</td>
+    <td>${inst.final?`<input class="num auto${r.ovr?' ovr':''}" data-iq="qty" id="iq${r.i}" inputmode="decimal" value="${esc((inst.q[iid(r.i)]||{}).qty||'')}" placeholder="${fq(r.autoQ||0)}" title="ดึงจากบัญชีถัวจ่ายอัตโนมัติ = ${fq(r.autoQ||0)} — ถ้าส่งงานได้น้อยกว่า พิมพ์ปริมาณจริงทับได้ (ลบออก = กลับไปใช้ค่าอัตโนมัติ)" style="width:100px">${r.ovr?`<div class="ovrn">อัตโนมัติ ${fq(r.autoQ)}</div>`:''}`:`<input class="num" data-iq="qty" id="iq${r.i}" inputmode="decimal" value="${esc((inst.q[iid(r.i)]||{}).qty||'')}" style="width:100px">`}</td>
     <td class="r"><b>${fmd(r.amt)}</b></td><td class="r ${r.remain<-0.004?'minus':''}">${fmd(r.remain)}</td>
     <td><textarea data-iq="loc" id="il${r.i}" rows="2" placeholder="${esc(r.loc||'1 แห่งต่อ 1 บรรทัด เช่น 20+520 - 20+550 RT. = 820')}" title="1 แห่งต่อ 1 บรรทัด · ใส่ = ปริมาณ ท้ายบรรทัดได้ เช่น 20+520 - 20+550 RT. = 820">${esc((inst.q[iid(r.i)]||{}).loc||'')}</textarea></td><td><textarea data-iq="note" id="in${r.i}" rows="3">${esc(r.note)}</textarea></td></tr>`}).join('')+
   `</tbody><tfoot><tr><td colspan="8" class="r">รวมงวดนี้ ${C.billed.length} รายการ</td><td class="r">${fm(C.gross)}</td><td colspan="3"></td></tr></tfoot>`;
@@ -2662,7 +2669,7 @@ $('itbl').addEventListener('input',e=>{const f=e.target.dataset.iq;if(!f)return;
   if(f==='qty'){const tr=e.target.closest('tr');const C=insCalc(ins.cur),r=C.rows[i];tr.children[8].innerHTML='<b>'+fmd(r.amt)+'</b>';tr.children[9].textContent=fmd(r.remain);
     $('itbl').querySelector('tfoot td:nth-child(2)').textContent=fm(C.gross);$('itbl').querySelector('tfoot td').textContent='รวมงวดนี้ '+C.billed.length+' รายการ'}
   renderIns();save()});
-$('itbl').addEventListener('change',e=>{if(e.target.dataset.iq!=='qty')return;const tr=e.target.closest('tr'),C=insCalc(insOf().cur),r=C.rows[+tr.dataset.ii];tr.classList.toggle('on',Math.abs(r.amt)>0.004);tr.classList.toggle('sev-e',!!r.bad)});
+$('itbl').addEventListener('change',e=>{if(e.target.dataset.iq!=='qty')return;{const ins=insOf();if(ins.list[ins.cur].final){renderInsTable();return}}const tr=e.target.closest('tr'),C=insCalc(insOf().cur),r=C.rows[+tr.dataset.ii];tr.classList.toggle('on',Math.abs(r.amt)>0.004);tr.classList.toggle('sev-e',!!r.bad)});
 
 /* ---- documents ---- */
 let insPage='all',insSheets=[];
@@ -2686,7 +2693,7 @@ function docIns(C){const h=S.h,ins=insOf(),inst=C.inst;const wEnd=inst.final?(in
      ...[chair,...mem].filter(Boolean).map((x,j)=>({lh:j===0?'ผู้รับมอบ':'',role:j===0?'ประธานกรรมการตรวจรับพัสดุ':'กรรมการตรวจรับพัสดุ',name:x.name,pos:x.pos}))])})()}</div>`]}
 function headIntro(C,extra){const inst=C.inst;return `<p class="ind">${introPara(C)}</p>${extra||''}`}
 /* แยกปริมาณงวดนี้ตามสัญญาข้อ x.1 / x.2 (งวดก่อนนับเป็นราคาเต็มก่อน) + ค่าชดเชย x.3 ในงวดสุดท้าย */
-function payTiers(r,inst,R){const o=r.o,p=r.p;
+function payTiers(r,inst,R){const o=r.ot||r.o,p=r.p;
   if(!o.valid||!inst.bal){const t1=r.qty;return {t1,t2:0,t3:0,p2:0,p3:0,a1:r.amt,a2:0,a3:0,oh:0,adj:0}}
   let rem=Math.max(0,r.prevQty);const take=q=>{const t=Math.max(0,r6(q-rem));rem=Math.max(0,r6(rem-q));return t};
   const t1=take(o.q1),t2=take(o.q2),t3=take(o.q3);
@@ -4511,7 +4518,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 54 · 1 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 55 · 2 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4540,7 +4547,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 54 · 1 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 55 · 2 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
