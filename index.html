@@ -1023,7 +1023,7 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
       <label class="f">วันที่ตรวจรับ<input id="iv_inspDate" type="date"></label>
       <label class="f">หักเงินประกันผลงาน (%)<input id="iv_ret" class="num" inputmode="decimal"></label>
       <label class="f">หักเงินเบิกล่วงหน้า (%)<input id="iv_adv" class="num" inputmode="decimal"></label>
-      <label class="f">สิ้นสุดการรับประกัน (วันที่)<input id="iv_wEnd" type="date"><span class="hint" id="iv_wEndHint"></span></label>
+      <label class="f">สิ้นสุดการรับประกัน <small id="iv_wEndLab"></small><input id="iv_wEnd" type="date"><span class="hint" id="iv_wEndHint"></span></label>
       <label class="f">วันที่ผู้ควบคุมงานเสนอ<input id="iv_ctlDate" type="date"></label>
       <label class="f">บันทึกรายงานผล เลขที่<input id="iv_memoNo"></label>
       <label class="f">บันทึกรายงานผล ลงวันที่<input id="iv_memoDate" type="date"></label>
@@ -2633,7 +2633,12 @@ function renderIns(){
   const ins=insOf(),k=ins.cur,inst=ins.list[k],{C,out}=insChecks();
   {const st=renderSched();st.own.forEach(t=>out.push(['e','นัดหมาย: '+t]));st.cl.forEach(c=>out.push(['e',`${c.a.kind}ชนกับ${c.b.kind} สัญญา ${c.b.proj} งวด ${c.b.instNo} (${c.who.join(', ')}) — ดูเวลาที่แนะนำในกล่องนัดหมาย`]));if(st.cl.length||st.own.length){const i=out.findIndex(x=>x[0]==='ok'&&/พร้อมพิมพ์/.test(x[1]));if(i>=0)out.splice(i,1)}}
   const wAuto=addYears(inst.inspDate,parse(ins.wYears)||0);
-  $('iv_wEndHint').textContent=inst.final?(inst.wEnd?'':wAuto?'ว่างไว้ = '+thDate(wAuto):'ใส่วันที่ตรวจรับก่อน'):'งวดที่ยังไม่สุดท้าย เว้นว่างได้';
+  const wy=parse(ins.wYears)||0;$('iv_wEndLab').textContent=`(รับประกัน ${wy||'-'} ปี นับจากวันตรวจรับ)`;
+  /* งวดสุดท้าย: ใส่วันสิ้นสุดรับประกันให้อัตโนมัติจากวันตรวจรับ */
+  if(inst.final&&wAuto&&!inst.wEnd&&document.activeElement!==$('iv_wEnd')){inst.wEnd=wAuto;inst.wAuto=1;save()}
+  if(inst.final&&wAuto&&inst.wAuto&&inst.wEnd!==wAuto&&document.activeElement!==$('iv_wEnd')){inst.wEnd=wAuto;save()}
+  if(document.activeElement!==$('iv_wEnd'))$('iv_wEnd').value=inst.wEnd||'';
+  $('iv_wEndHint').innerHTML=!inst.final?'งวดที่ยังไม่สุดท้าย เว้นว่างได้':!wAuto?'ใส่วันที่ตรวจรับก่อน ระบบจะคิดให้':inst.wEnd===wAuto?`อัตโนมัติ: ${wy} ปี นับจากวันตรวจรับ ${thDate(inst.inspDate)}`:`<span style="color:var(--warn)">⚠ ไม่ตรงกับ ${wy} ปีนับจากวันตรวจรับ (= ${thDate(wAuto)})</span> <button type="button" class="linkbtn" id="bWAuto">ใช้วันที่อัตโนมัติ</button>`;
   $('iv_penAuto').textContent='ข้อความอัตโนมัติ: '+penText(k).slice(0,400);
   $('insSum').innerHTML=`<h3>สรุปเงินเบิกงวดที่ ${esc(inst.no)}</h3><div class="sum">
    <div class="row"><span class="k">ค่างานงวดนี้ (${C.billed.length} รายการ)</span><span class="v">${fm(C.gross)}</span></div>
@@ -2646,7 +2651,8 @@ function renderIns(){
   renderInsDocs(C);renderSecInfo();
 }
 IPF.forEach(k=>$('ip_'+k).addEventListener('input',e=>{insOf()[k]=e.target.value;renderInsTable();renderIns();save()}));
-IVF.forEach(k=>$('iv_'+k).addEventListener(k==='balDate'?'change':'input',e=>{const ins=insOf();ins.list[ins.cur][k]=e.target.value;if(k==='no')fillSegOnly();renderInsTable();renderIns();save()}));
+IVF.forEach(k=>$('iv_'+k).addEventListener(k==='balDate'?'change':'input',e=>{const ins=insOf();ins.list[ins.cur][k]=e.target.value;if(k==='wEnd')ins.list[ins.cur].wAuto=0;if(k==='no')fillSegOnly();renderInsTable();renderIns();save()}));
+document.addEventListener('click',e=>{if(e.target.id!=='bWAuto')return;const ins=insOf(),inst=ins.list[ins.cur];inst.wEnd='';inst.wAuto=1;renderIns();save()});
 function fillSegOnly(){const ins=insOf();$('instSeg').innerHTML=ins.list.map((x,j)=>`<button type="button" data-inst="${j}" aria-pressed="${j===ins.cur}">งวดที่ ${esc(x.no)}${x.final?' (งวดสุดท้าย)':''}</button>`).join('')}
 $('iv_final').addEventListener('change',e=>{const ins=insOf(),inst=ins.list[ins.cur];inst.final=e.target.checked;if(inst.final){inst.bal=true;$('iv_bal').checked=true;inst.refund=true;$('iv_refund').checked=true}$('lbRefund').hidden=!inst.final;fillSegOnly();renderInsTable();renderIns();save()});
 $('iv_refund').addEventListener('change',e=>{const ins=insOf();ins.list[ins.cur].refund=e.target.checked;renderIns();save()});
@@ -2686,7 +2692,7 @@ function docIns(C){const h=S.h,ins=insOf(),inst=C.inst;const wEnd=inst.final?(in
   return [`<div class="ipaper"><div class="t-big">ใบตรวจรับงาน ${instLabel(inst)}</div>
   <p class="ind">${introPara(C)} ค่างานตามสัญญา ${fmBaht(val)} บาท (${bahtText(val)}) ผู้รับจ้าง ${esc(h.contractor)}</p>
   <p class="ind">คณะกรรมการตรวจรับพัสดุ ผู้มีรายนามข้างท้ายนี้ได้พร้อมกันทำการตรวจรับงานตามสัญญาดังกล่าวข้างต้น ซึ่ง ${esc(h.contractor)} ได้ทำการแล้วเสร็จเรียบร้อยถูกต้อง ตามเงื่อนไขแห่งสัญญาทุกประการ ตั้งแต่วันที่ ${thDateL(inst.doneDate)} และทางบริษัทฯ ยังคงต้องรับผิดชอบตามเงื่อนไขแห่งสัญญาที่ ${esc(h.no)} ลงวันที่ ${esc(h.date)} ข้อ ${esc(ins.wClause)} เป็นเวลา ${esc(ins.wYears)} ปี ทุกประการ สิ้นสุดการรับประกัน ในวันที่ ${wEnd?thDate(wEnd):'........................................'}</p>
-  <p class="ind">จึงเห็นควรจ่ายเงินงวดที่ ${esc(inst.no)} ค่างานเป็นเงิน ${fm(C.gross)} บาท หักเงินประกันผลงาน ${(parse(inst.ret)||0)?esc(inst.ret):'-'} % เป็นเงิน ${fmd(C.ret)} บาท หักเงินเบิกล่วงหน้า ${(parse(inst.adv)||0)?esc(inst.adv):'-'} % เป็นเงิน ${fmd(C.adv)} บาท${C.pen.amt?` หักค่าปรับผิดสัญญา ${C.pen.days} วันๆ ละ ${fm(C.pen.per)} บาท เป็นเงิน ${fm(C.pen.amt)} บาท`:''}${C.refund>0.004?` บวกคืนเงินประกันผลงานที่หักไว้ งวดที่ ${C.refFrom.join(', ')} เป็นเงิน ${fm(C.refund)} บาท`:''} คงเป็นเงินที่ต้องจ่ายทั้งสิ้น เป็นเงิน ${fm(C.net)} บาท (${bahtText(C.net)})</p>
+  <p class="ind">จึงเห็นควรจ่ายเงิน${instLabel(inst)} ค่างานเป็นเงิน ${fm(C.gross)} บาท หักเงินประกันผลงาน ${(parse(inst.ret)||0)?esc(inst.ret):'-'} % เป็นเงิน ${fmd(C.ret)} บาท หักเงินเบิกล่วงหน้า ${(parse(inst.adv)||0)?esc(inst.adv):'-'} % เป็นเงิน ${fmd(C.adv)} บาท${C.pen.amt?` หักค่าปรับผิดสัญญา ${C.pen.days} วันๆ ละ ${fm(C.pen.per)} บาท เป็นเงิน ${fm(C.pen.amt)} บาท`:''}${C.refund>0.004?` บวกคืนเงินประกันผลงานที่หักไว้ งวดที่ ${C.refFrom.join(', ')} เป็นเงิน ${fm(C.refund)} บาท`:''} คงเป็นเงินที่ต้องจ่ายทั้งสิ้น เป็นเงิน ${fm(C.net)} บาท (${bahtText(C.net)})</p>
   <div class="ctr b" style="margin-top:14px">กรมทางหลวง&nbsp; ${esc(insOf().office||'แขวงทางหลวงกระบี่')}</div>
   <div class="ctr" style="margin-bottom:22px">ตรวจรับพัสดุ เมื่อวันที่ ${inst.inspDate?thDateP(inst.inspDate):'.......... ......................... พ.ศ. ..........'}</div>
   ${(()=>{const {chair,mem}=committee();return sgRows([{lh:'ผู้ส่งมอบ',role:'ผู้รับจ้าง',name:ins.csName||'..............................',pos:ins.csTitle},
@@ -2794,8 +2800,9 @@ function docMemo(C){const h=S.h,ins=insOf(),inst=C.inst,{chair,mem}=committee();
    <p class="ind">ตามสัญญาที่ ${esc(h.no)} ลงวันที่ ${esc(h.date)} ระหว่างกรมทางหลวงโดย${esc(ins.office)} ผู้ว่าจ้างกับ ${esc(h.contractor)} ผู้รับจ้างทำการก่อสร้าง ${esc(h.project)} ${esc(h.loc)} วงเงินค่าจ้าง ${fmBaht(val)} บาท เริ่มต้นสัญญา วันที่ ${thDate(h.start)} ${endTxt} นั้น</p>
    <p class="ind">${esc(ins.legal)}</p>
    <p class="ind">บัดนี้ ผู้รับจ้างได้ส่งมอบงาน${instLabel(inst)} ตามหนังสือขอส่งงานเลขที่ ${esc(inst.letterNo||'..........')} ลงวันที่ ${thDate2(inst.letterDate)} คณะกรรมการตรวจรับพัสดุได้ทำการตรวจรับแล้ว เมื่อวันที่ ${thDate2(inst.inspDate)} เห็นว่าเป็นการถูกต้องครบถ้วน เป็นไปตามแบบรูปรายการละเอียดและข้อกำหนดในสัญญา จึงขอรายงานผลการตรวจรับพัสดุดังกล่าว เพื่อบันทึกข้อมูลการตรวจรับพัสดุในระบบจัดซื้อจัดจ้างภาครัฐด้วยอิเล็กทรอนิกส์ (e-GP) ตามกระบวนการจัดซื้อจัดจ้างจนถึงการบริหารสัญญาในระบบ e-GP ภายในวันที่ได้ดำเนินการจริง</p>
+   ${inst.final?(()=>{const wy=parse(ins.wYears)||0,we=inst.wEnd||addYears(inst.inspDate,wy);return `<p class="ind">ทั้งนี้ ผู้รับจ้างยังคงต้องรับประกันความชำรุดบกพร่องตามสัญญาข้อ ${esc(ins.wClause)} เป็นเวลา ${esc(ins.wYears)} ปี นับจากวันที่ตรวจรับงาน (${thDate2(inst.inspDate)}) สิ้นสุดการรับประกันในวันที่ ${we?thDate2(we):'..........'}</p>`})():''}
    <p class="ind">จึงเรียนมาเพื่อโปรดทราบ</p>
-   <div style="height:14px"></div>${sgRows([chair,...mem].filter(Boolean).map((x,j)=>({role:j===0?'ประธานกรรมการตรวจรับพัสดุ':'กรรมการตรวจรับพัสดุ',name:x.name,pos:x.pos})))}`;
+   <div style="height:${inst.final?2:14}px"></div>${sgRows([chair,...mem].filter(Boolean).map((x,j)=>({role:j===0?'ประธานกรรมการตรวจรับพัสดุ':'กรรมการตรวจรับพัสดุ',name:x.name,pos:x.pos})))}`;
   return `<div class="ipaper th memo">${thdHtml(body)}</div>`}
 /* ---- นัดตรวจรับ / ประชุมสรุป ---- */
 const hm2m=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null};
@@ -4518,7 +4525,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 55 · 2 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 56 · 2 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4547,7 +4554,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 55 · 2 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 56 · 2 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
