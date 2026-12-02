@@ -2713,7 +2713,7 @@ function blocksP137(C){const inst=C.inst,R=rules();
    <p class="ind0">จ่ายครั้งที่ ${esc(inst.no)} เดือน ${esc(inst.month||'....................')} ${instLabel(inst)}</p>
    <p class="ind">คณะกรรมการตรวจรับพัสดุ ผู้มีรายนามข้างท้ายนี้ได้พร้อมกันตรวจงาน ซึ่ง ${esc(S.h.contractor)} เป็นผู้รับจ้าง ทำการแล้วเสร็จ ดังรายการต่อไปนี้</p>`;
   let nItem=0;
-  const items=C.rows.filter(r=>inst.bal||!(r.o.valid&&r.o.c===0)||Math.abs(r.amt)>0.004).map(r=>{const u=esc(r.it.unit);nItem++;
+  const items=C.billed.map(r=>{const u=esc(r.it.unit);nItem++;
     const T=payTiers(r,inst,R);
     const line=(lab,q,pp,amt)=>`<span>${lab}</span><span class="u n">${fq(q)}</span><span>${u}</span><span>ราคา</span><span class="u n">${fm(pp)}</span><span>เป็นเงิน</span><span class="u n">${fmd(amt)}</span><span>บาท</span>`;
     const ls=[line('ค่างานที่ทำได้',T.t1,r.p,T.a1)];
@@ -4525,7 +4525,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 56 · 2 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 57 · 2 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4554,7 +4554,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 56 · 2 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 57 · 2 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
