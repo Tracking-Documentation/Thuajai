@@ -831,7 +831,7 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
     <div class="secnav" id="insSec" role="tablist" aria-label="เลือกงาน">
       <button type="button" role="tab" data-sec="contract" class="t-amber"><span class="sn">1</span><span class="si">📑</span><span class="st"><b>ข้อมูลสัญญา &amp; ค่าปรับ</b><small id="secCtInfo">ขยายเวลา งดค่าปรับ ข้อมูลประกอบ</small></span></button>
       <button type="button" role="tab" data-sec="daily" class="t-sky"><span class="sn">2</span><span class="si">📋</span><span class="st"><b>รายงานประจำวัน</b><small id="secDyInfo">แรงงาน เครื่องจักร งานที่ทำ สภาพอากาศ</small></span></button>
-      <button type="button" role="tab" data-sec="weekly" class="t-violet"><span class="sn">3</span><span class="si">📈</span><span class="st"><b>รายงานประจำสัปดาห์</b><small id="secWkInfo">ความก้าวหน้า + สำเนาเรียนคณะกรรมการ</small></span></button>
+      <button type="button" role="tab" data-sec="weekly" class="t-violet"><span class="sn">3</span><span class="si">📈</span><span class="st"><b>รายงานสัปดาห์ / เดือน</b><small id="secWkInfo">ความก้าวหน้า + สำเนาเรียนคณะกรรมการ</small></span></button>
       <button type="button" role="tab" data-sec="pay" class="t-green"><span class="sn">4</span><span class="si">💰</span><span class="st"><b>ตรวจรับ / เบิกจ่ายรายงวด</b><small id="secPayInfo">ใบตรวจรับ พ.1-37 บัญชีค่างาน รายงานการประชุม</small></span></button>
     </div>
 
@@ -1149,6 +1149,36 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
       </details>
     </div>
 
+    <div class="icard t-violet" id="rsBox" data-sec="weekly">
+      <div class="ich"><span class="num">3</span><div class="ict"><b>🚩 รายงานวันลงมือทำงาน</b><small>ระเบียบฯ ข้อ 178 (4) — ผู้ควบคุมงานรายงานคณะกรรมการตรวจรับพัสดุ ภายใน 3 วันทำการ นับแต่วันกำหนดลงมือทำงานตามสัญญา</small></div></div>
+      <div class="pwhead" id="rsHead"></div>
+      <div class="grid">
+        <label class="f">ผู้รับจ้างเข้าดำเนินงาน<select id="rs_arr"><option value="on">เข้าดำเนินงานตามกำหนด</option><option value="late">เข้าดำเนินงานล่าช้า</option><option value="no">ยังไม่เข้าดำเนินงาน</option></select></label>
+        <label class="f" id="rs_actW">วันที่เข้าดำเนินงานจริง<input id="rs_act" type="date"></label>
+        <label class="f">บันทึก เลขที่ (เลขท้าย)<input id="rs_no" placeholder="เช่น 1"></label>
+        <label class="f">ลงวันที่<input id="rs_date" type="date"></label>
+        <label class="f wide">บุคลากรของผู้รับจ้าง<textarea id="rs_staff" rows="2" placeholder="ว่างไว้ = ดึงจากรายงานประจำวัน 3 วันแรก"></textarea></label>
+        <label class="f wide">เครื่องจักร / เครื่องมือที่นำเข้าหน่วยงาน<textarea id="rs_mach" rows="2" placeholder="ว่างไว้ = ดึงจากรายงานประจำวัน 3 วันแรก"></textarea></label>
+        <label class="f chk"><input type="checkbox" id="rs_sign"> ติดตั้งป้ายประชาสัมพันธ์โครงการแล้ว</label>
+        <label class="f chk"><input type="checkbox" id="rs_office"> จัดตั้งสำนักงานสนาม / ที่พักคนงานแล้ว</label>
+        <label class="f chk"><input type="checkbox" id="rs_safe"> ติดตั้งป้ายเตือน / อุปกรณ์ความปลอดภัยแล้ว</label>
+        <label class="f wide">งานที่เริ่มดำเนินการ / ปัญหาอุปสรรค<textarea id="rs_note" rows="2" placeholder="ว่างไว้ = ดึงจากรายงานประจำวัน 3 วันแรก"></textarea></label>
+      </div>
+      <div class="btns"><button type="button" class="primary" data-goip="start">📄 ดูรายงานวันลงมือทำงาน</button></div>
+    </div>
+    <div class="icard t-violet" id="rmBox" data-sec="weekly">
+      <div class="ich"><span class="num">4</span><div class="ict"><b>🗓 รายงานผลการดำเนินงานประจำเดือน</b><small>ผู้ควบคุมงาน → ผอ.ขท. ผ่านประธานกรรมการ — ระบบสรุปจากรายงานประจำวัน ประจำสัปดาห์ และแผนงานให้อัตโนมัติ</small></div></div>
+      <div class="pwhead" id="rmHead"></div>
+      <div class="instbar"><div class="seg" id="rmSeg"></div></div>
+      <div class="grid">
+        <label class="f">บันทึก เลขที่ (เลขท้าย)<input id="rm_no" placeholder="เช่น 12"></label>
+        <label class="f">ลงวันที่<input id="rm_date" type="date"></label>
+        <label class="f wide">ปัญหาอุปสรรค / หมายเหตุเพิ่มเติม<textarea id="rm_note" rows="2" placeholder="ว่างไว้ = ดึงจากรายงานประจำวัน/ประจำสัปดาห์ของเดือนนั้น"></textarea></label>
+      </div>
+      <div class="qcl" id="rmSum"></div>
+      <div class="btns"><button type="button" class="primary" data-goip="month">📄 ดูรายงานประจำเดือน</button></div>
+    </div>
+
     <div class="icard t-ink docsec" id="docCard">
     <div class="ich"><span class="num" id="docNum">6</span><div class="ict"><b>📄 เอกสารสำหรับพิมพ์</b><small id="docSub">เลือกเอกสาร ตรวจทาน แก้ข้อความ (ใช้รหัส) แล้วพิมพ์หรือดาวน์โหลด Word</small></div></div>
     <div class="doc-bar">
@@ -1163,6 +1193,8 @@ table.ptb.wkit{min-width:1100px}.wkit td.r{text-align:right;font-variant-numeric
         <button type="button" data-ip="memo" data-sec="pay" aria-pressed="false">บันทึกรายงานผล</button>
         <button type="button" data-ip="dly" data-sec="daily" aria-pressed="false">รายงานประจำวัน</button>
         <button type="button" data-ip="wk" data-sec="weekly" aria-pressed="false">รายงานประจำสัปดาห์</button>
+        <button type="button" data-ip="start" data-sec="weekly" aria-pressed="false">รายงานวันลงมือทำงาน</button>
+        <button type="button" data-ip="month" data-sec="weekly" aria-pressed="false">รายงานประจำเดือน</button>
         <button type="button" data-ip="stop" data-sec="contract" aria-pressed="false">หยุดงาน / ขยายอายุ</button>
         <button type="button" data-ip="pnote" data-sec="contract" aria-pressed="false">แจ้งการปรับ (พ.1-42)</button>
         <button type="button" data-ip="reserve" data-sec="contract" aria-pressed="false">แจ้งสงวนสิทธิ์ค่าปรับ (พ.1-43)</button>
@@ -3199,14 +3231,14 @@ $('bWkFromDy').addEventListener('click',()=>{const w=wkCur();if(!w)return;if(!w.
   const pr=[...new Set(days.flatMap(d=>String(d.problem||'').split('\n').map(x=>x.trim().replace(/^[-•]\s*/,'')).filter(x=>x&&x!=='-')))];if(pr.length)w.problem=pr.join('\n');
   renderWk();wkChanged();toast(`รวมงานจากรายงานประจำวัน ${days.length} วันแล้ว (${Object.keys(q).length} รายการงาน)`)});
 /* ---- การ์ดเลือกงาน 4 ส่วน ---- */
-const SEC_DOC={pay:'all',daily:'dly',weekly:'wk',contract:'pnote'},SEC_PAGES={pay:['all','ins','p137','bill','items','ctl','mtg','memo'],daily:['dly'],weekly:['wk'],contract:['stop','pnote','reserve','penw','lenient','perf','qual']};
+const SEC_DOC={pay:'all',daily:'dly',weekly:'wk',contract:'pnote'},SEC_PAGES={pay:['all','ins','p137','bill','items','ctl','mtg','memo'],daily:['dly'],weekly:['wk','start','month'],contract:['stop','pnote','reserve','penw','lenient','perf','qual']};
 let insSec=(()=>{try{return localStorage.getItem('thuajai-v1-sec')||'pay'}catch(e){return 'pay'}})();
 function setSec(sec,quiet){if(insEditMode){toast('กดบันทึกหรือยกเลิกการแก้ไขก่อน');return}
   if(!['contract','daily','weekly','pay'].includes(sec))sec='pay';insSec=sec;try{localStorage.setItem('thuajai-v1-sec',sec)}catch(e){}
   $('insSec').querySelectorAll('[data-sec]').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec===sec));
   document.querySelectorAll('#insView .icard[data-sec]').forEach(el=>el.hidden=el.dataset.sec!==sec);
   $('insPick').querySelectorAll('[data-ip]').forEach(b=>b.hidden=b.dataset.sec!==sec);
-  if(sec==='weekly'&&S){renderPlan();renderWk()}if(sec==='daily'&&S)renderDy();if(sec==='contract'&&S)try{renderQc()}catch(e){console.warn(e)}
+  if(sec==='weekly'&&S){renderPlan();renderWk();try{renderRep()}catch(e){console.warn(e)}}if(sec==='daily'&&S)renderDy();if(sec==='contract'&&S)try{renderQc()}catch(e){console.warn(e)}
   if(!SEC_PAGES[sec].includes(insPage)){insPage=SEC_DOC[sec];$('insPick').querySelectorAll('[data-ip]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ip===insPage))}
   $('docNum').textContent=sec==='pay'?'4':sec==='contract'?'8':sec==='weekly'?'3':'2';
   const one=$('insPick').querySelectorAll('[data-ip]:not([hidden])').length<2;$('insPick').hidden=one;
@@ -3552,11 +3584,96 @@ function docQc(){const Q=qcOf(),R=qcEval(),h=S.h,ins=insOf(),C=esc(String(h.cont
    <p class="ind">จึงเรียนมาเพื่อทราบและดำเนินการ</p>`;
   const o={no:Q.no2,date:Q.d2,noCode:1,subj:finalDisq?'แจ้งผลการพิจารณาคุณสมบัติผู้มีสิทธิเสนอราคา และเร่งรัดการดำเนินงาน':'เร่งรัดการดำเนินงานให้เป็นไปตามแผนงาน',to:stTo(),refs:[ctr,'คำสั่งกรมทางหลวง ที่ บ.1/151/2549 ลงวันที่ 11 กันยายน 2549'],body:b2,sigName:pnV('dName'),sigPos:pnV('dPos'),rk:'1',ackOf:'หนังสือฉบับนี้'};
   return [`<div class="ipaper th memo wkdoc">${p1}</div>`,`<div class="ipaper th memo wkdoc">${p2}</div>`,pnPage(o),pnPage({...o,copy:1,noMark:1,ackName:(committee().chair||{}).name||'',ackPos:'ประธานกรรมการตรวจรับพัสดุ'})]}
+
+/* ---- รายงานวันลงมือทำงาน (ข้อ 178 (4)) และรายงานประจำเดือน ---- */
+function repOf(){if(!S.rep)S.rep={start:{arr:'on',act:'',no:'',date:'',staff:'',mach:'',sign:false,office:false,safe:false,note:''},mon:{},sel:''};return S.rep}
+const rsDue=()=>S.h.start?addWorkdays(S.h.start,3):'';
+function dyRange(from,to){return dyWeekAgg({from,to})}
+function dyPeople(from,to){const L=(S.dly&&S.dly.list||[]).filter(d=>d.date&&d.date>=from&&d.date<=to);const lab={},mach={};
+  L.forEach(d=>{DY_LAB.forEach(([k,n])=>{const v=parse((d.lab||{})[k])||0;if(v)lab[n]=Math.max(lab[n]||0,v)});[...DY_M1,...DY_M2,...DY_M3].forEach(([k,n,u])=>{const v=parse((d.mach||{})[k])||0;if(v)mach[n]={v:Math.max((mach[n]||{}).v||0,v),u}})});
+  return {days:L,lab:Object.entries(lab).map(([n,v])=>`${n} ${v} คน`).join(', '),mach:Object.entries(mach).map(([n,o])=>`${n} ${o.v} ${o.u}`).join(', ')}}
+function rsAuto(){const st=S.h.start;if(!st)return {staff:'',mach:'',note:''};const to=addDays(st,3),P=dyPeople(st,to),A=dyRange(st,to);
+  const work=[...S.items.map((it,i)=>A.q[iid(i)]?`${it.desc}${A.q[iid(i)].km?' ('+A.q[iid(i)].km+')':''}`:'').filter(Boolean),...A.rows.map(r=>r.work)];
+  return {staff:P.lab,mach:P.mach,note:[work.length?'งานที่เริ่มดำเนินการ: '+work.join(', '):'',...A.probs].filter(Boolean).join('\n')}}
+function renderRep(){const R=repOf(),X=R.start,h=S.h,due=rsDue(),today=todayISOx();
+  ['arr','act','no','date','staff','mach','note'].forEach(k=>{const el=$('rs_'+k);if(el&&document.activeElement!==el)el.value=X[k]||(k==='arr'?'on':'')});['sign','office','safe'].forEach(k=>$('rs_'+k).checked=!!X[k]);
+  $('rs_actW').hidden=X.arr==='no';const au=rsAuto();['staff','mach','note'].forEach(k=>{$('rs_'+k).placeholder=au[k]?'ว่างไว้ = '+au[k].replace(/\n/g,' · ').slice(0,140):'ว่างไว้ = ดึงจากรายงานประจำวัน 3 วันแรก (ยังไม่มีข้อมูล)'});
+  const box=(c,t,sub)=>`<div class="pwst ${c}"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>`;
+  $('rsHead').innerHTML=!h.start?box('w','ใส่วันเริ่มต้นสัญญาก่อน',''):X.date?box('ok',`✓ รายงานแล้ว ${thDate(X.date)}${X.date>due?' (เกินกำหนด)':''}`,`วันลงมือทำงานตามสัญญา ${thDate(h.start)} · กำหนดรายงานภายใน ${thDate(due)}`)
+    :box(today>due?'e':'w',today>due?`✗ เลยกำหนดรายงานแล้ว (ภายใน ${thDate(due)})`:`! ต้องรายงานภายใน ${thDate(due)}`,`วันลงมือทำงานตามสัญญา ${thDate(h.start)} — 3 วันทำการ (ไม่นับเสาร์-อาทิตย์)`);
+  /* ประจำเดือน */
+  const M=plMonths();if(!R.sel||!M.some(m=>m.ym===R.sel)){const cur=M.filter(m=>m.to<today).pop()||M[0];R.sel=cur?cur.ym:''}
+  $('rmSeg').innerHTML=M.map(m=>{const r=R.mon[m.ym]||{};return `<button type="button" data-rm="${m.ym}" aria-pressed="${m.ym===R.sel}">${m.lab}${r.date?' ✓':''}</button>`}).join('')||'<span class="note">ใส่วันเริ่ม/สิ้นสุดสัญญาก่อน</span>';
+  const m=rmCur(),r=m?rmRec(m.ym):{};['no','date','note'].forEach(k=>{const el=$('rm_'+k);if(document.activeElement!==el)el.value=r[k]||''});
+  if(m){const D=rmData(m);$('rm_note').placeholder=D.probs.length?'ว่างไว้ = '+D.probs.join(' · ').slice(0,140):'ว่างไว้ = - ไม่มี -';
+    const due=addWorkdays(m.to,3);$('rmHead').innerHTML=r.date?box('ok',`✓ รายงานเดือน ${m.lab} แล้ว ${thDate(r.date)}`,''):box(m.to>=today?'wait':today>due?'e':'w',m.to>=today?`เดือน ${m.lab} ยังไม่สิ้นเดือน`:`! ส่งรายงานเดือน ${m.lab} (แนะนำภายใน ${thDate(due)})`,'');
+    const it=(t,v)=>`<div class="qci s-ok"><div class="qct"><b>${t}</b><small>${v}</small></div></div>`;
+    $('rmSum').innerHTML=it('ผลงาน / แผนงาน เดือนนี้',D.cur?`${pct3(D.mA)} / ${pct3(D.mP)} % · สะสม ${pct3(D.cur.ac)} / ${pct3(D.cur.pc)} % (${D.lagT})`:'ยังไม่มีรายงานประจำสัปดาห์ของเดือนนี้')+
+      it('รายงานประจำวัน',`${D.days} วัน · ฝนตกหนักทำงานไม่ได้ ${D.rain} วัน${D.P.lab?' · '+D.P.lab:''}`)+it('งานที่ทำในเดือนนี้',D.work.length?D.work.slice(0,4).map(esc).join(' · ')+(D.work.length>4?` และอีก ${D.work.length-4} รายการ`:''):'-')}
+  else{$('rmHead').innerHTML='';$('rmSum').innerHTML=''}
+  try{accSums()}catch(e){}}
+function rmRec(ym){const R=repOf();return R.mon[ym]=R.mon[ym]||{no:'',date:'',note:''}}
+function rmCur(){const R=repOf();return plMonths().find(m=>m.ym===R.sel)||null}
+function rmData(m){const prev=addDays(m.from,-1),a=qcCumAt(m.to),b=qcCumAt(prev),W=wkOf();const base=parse(W.baseAct)||0,baseP=parse(W.basePlan)||0;
+  const mA=a?a.ac-(b?b.ac:base):0,mP=a?a.pc-(b?b.pc:baseP):0,lag=a?a.pc-a.ac:0;
+  const L=(S.dly&&S.dly.list||[]).filter(d=>d.date&&d.date>=m.from&&d.date<=m.to),A=dyRange(m.from,m.to),P=dyPeople(m.from,m.to);
+  const work=[...S.items.map((it,i)=>A.q[iid(i)]?`${it.desc} ${fq(A.q[iid(i)].qty)} ${it.unit}`:'').filter(Boolean),...A.rows.map(r=>r.work+(r.qty?' '+r.qty:''))];
+  const probs=[...A.probs];W.list.filter(w=>w.to&&w.to>=m.from&&w.to<=m.to).forEach(w=>String(w.problem||'').split('\n').map(x=>x.trim().replace(/^[-•]\s*/,'')).filter(x=>x&&x!=='-').forEach(x=>{if(!probs.includes(x))probs.push(x)}));
+  const rain=L.filter(d=>d.wAM==='heavy'||d.wPM==='heavy').length;
+  return {cur:a,mA,mP,lag,lagT:!a?'':lag>0.0005?`ล่าช้ากว่าแผน ${pct3(lag)} %`:lag<-0.0005?`เร็วกว่าแผน ${pct3(-lag)} %`:'ตามแผน',days:L.length,rain,P,work,probs}}
+document.addEventListener('change',e=>{const t=e.target;if(!t.id||!S)return;
+  if(/^rs_/.test(t.id)){const k=t.id.slice(3),X=repOf().start;X[k]=t.type==='checkbox'?t.checked:t.value;renderRep();save();if(insPage==='start')renderIns();return}
+  if(/^rm_/.test(t.id)){const m=rmCur();if(!m)return;rmRec(m.ym)[t.id.slice(3)]=t.value;renderRep();save();if(insPage==='month')renderIns()}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.id||!S||t.type==='date'||t.tagName==='SELECT')return;
+  if(/^rs_(no|staff|mach|note)$/.test(t.id)){repOf().start[t.id.slice(3)]=t.value;save();if(insPage==='start')renderIns()}
+  if(/^rm_(no|note)$/.test(t.id)){const m=rmCur();if(m){rmRec(m.ym)[t.id.slice(3)]=t.value;save();if(insPage==='month')renderIns()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){repOf().sel=b.dataset.rm;renderRep();save();if(insPage==='month')renderIns();return}
+  const g=e.target.closest('[data-goip]');if(g){const x=$('insPick').querySelector(`[data-ip="${g.dataset.goip}"]`);if(x){x.click();setTimeout(()=>{const dc=$('docCard');if(dc)dc.scrollIntoView({behavior:'smooth',block:'start'})},80)}}});
+function rsContractPara(){const h=S.h,ins=insOf(),per=parse(h.pendoc)||rr2((parse(h.value)||0)*(parse(h.penrate)||0)/100);
+  return `<p class="ind">ตามที่${esc(ins.office||'แขวงทางหลวง')} ได้ทำสัญญาจ้าง ${esc(h.contractor)} ${esc(h.project)} ${esc(h.loc)} สัญญาที่ ${esc(h.no)} ลงวันที่ ${esc(h.date)} วงเงิน ${fm(parse(h.value)||0)} บาท ระยะเวลา ${esc(h.days)} วัน เริ่มต้นสัญญาวันที่ ${thDate(h.start)} ${endText()} ค่าปรับวันละ ${fm(per)} บาท นั้น</p>`}
+function docRs(){const X=repOf().start,h=S.h,au=rsAuto(),{chair}=committee();
+  const staff=X.staff||au.staff,mach=X.mach||au.mach,note=X.note||au.note;
+  const st=X.arr==='no'?`ผู้รับจ้าง<b>ยังไม่ได้เข้าดำเนินงาน</b>ตามกำหนดลงมือทำงานในสัญญา`:X.arr==='late'?`ผู้รับจ้างเข้าดำเนินงาน<b>ล่าช้ากว่ากำหนด</b> โดยเข้าดำเนินงานเมื่อวันที่ ${thDate2(X.act)}`:`ผู้รับจ้างได้เข้าดำเนินงานตามกำหนดลงมือทำงานในสัญญา${X.act&&X.act!==h.start?` (เข้าดำเนินงานวันที่ ${thDate(X.act)})`:''}`;
+  const ok=X.arr==='on';const chk=(v,t)=>`<span style="display:inline-block;min-width:1.4em">${v?'☑':'☐'}</span>${t}`;
+  const body=pwMemoHead(X.no,X.date,'รายงานผลการปฏิบัติงานของผู้รับจ้างในวันกำหนดลงมือทำงานตามสัญญา','ประธานกรรมการตรวจรับพัสดุ')+rsContractPara()+
+   `<p class="ind">ตามระเบียบกระทรวงการคลังว่าด้วยการจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ พ.ศ. 2560 ข้อ 178 (4) กำหนดให้ผู้ควบคุมงานรายงานผลการปฏิบัติงานของผู้รับจ้างในวันกำหนดลงมือทำงานตามสัญญา ให้คณะกรรมการตรวจรับพัสดุทราบภายใน 3 วันทำการ นับแต่วันถึงกำหนดนั้น ผู้ควบคุมงานขอรายงาน ดังนี้</p>
+   <p class="ind">1. กำหนดลงมือทำงานตามสัญญา วันที่ ${thDate(h.start)} ${st}</p>
+   <p class="ind">2. บุคลากรของผู้รับจ้าง ${esc(staff||'-')}</p>
+   <p class="ind">3. เครื่องจักร/เครื่องมือ ${esc(mach||'-')}</p>
+   <p class="ind">4. การเตรียมความพร้อม ${chk(X.sign,'ป้ายประชาสัมพันธ์โครงการ')}&nbsp;&nbsp; ${chk(X.office,'สำนักงานสนาม/ที่พักคนงาน')}&nbsp;&nbsp; ${chk(X.safe,'ป้ายเตือน/อุปกรณ์ความปลอดภัย')}</p>
+   <p class="ind">5. แผนการปฏิบัติงาน ${plOf().date?`ผู้รับจ้างส่งแผนการปฏิบัติงานแล้ว ตามหนังสือลงวันที่ ${thDate(plOf().date)}`:'ผู้รับจ้างยังไม่ได้ส่งแผนการปฏิบัติงาน'}</p>
+   <p class="ind">6. งานที่เริ่มดำเนินการ / ปัญหาอุปสรรค ${note?esc(note).replace(/\n/g,' '):'- ไม่มี -'}</p>
+   <p class="ind">ผู้ควบคุมงานพิจารณาแล้ว เห็นว่าการปฏิบัติงานของผู้รับจ้าง${ok?'<b>เป็นไปตามสัญญา</b>':'<b>ไม่เป็นไปตามสัญญา</b> เห็นควรแจ้งผู้รับจ้างให้เร่งเข้าดำเนินงานโดยเร็ว'}</p>
+   <p class="ind">จึงเรียนมาเพื่อโปรดทราบ${ok?'':'และพิจารณา'}</p>`+pwSig();
+  return [`<div class="ipaper th memo wkdoc">${thdHtml(body)}</div>`]}
+function docRm(){const m=rmCur();if(!m)return [`<div class="ipaper"><p class="ctr" style="margin-top:120px;color:#777">ใส่วันเริ่ม/สิ้นสุดสัญญาก่อน</p></div>`];
+  const fullLab=(()=>{const [y,mm]=m.ym.split('-').map(Number);return `${TM[mm-1]} ${y+543}`})();
+  const r=rmRec(m.ym),D=rmData(m),h=S.h,H=qcHalf(),W=wkOf(),el=H&&h.start?Math.max(0,Math.min(H.tot,dayDiff(h.start,m.to)+1)):0;
+  const probs=(r.note?String(r.note).split('\n'):D.probs).map(x=>x.trim()).filter(Boolean);
+  const ins=insOf(),paid=ins.list.filter(x=>x.inspDate&&x.inspDate>=m.from&&x.inspDate<=m.to).map(x=>instLabel(x));
+  const stops=(S.stops&&S.stops.list||[]).filter(x=>x.from&&x.from<=m.to&&(!x.to||x.to>=m.from));
+  let qc='';try{const q=qcEval(m.to);qc=q.pend.length||q.bad.length?`เข้าข่ายขาดคุณสมบัติผู้เสนอราคาตามคำสั่ง ทล. บ.1/151/2549 ข้อ ${[...q.pend,...q.bad].map(x=>x.n).join(', ')}`:q.warn.length?`เฝ้าระวังตามคำสั่ง ทล. บ.1/151/2549 ข้อ ${q.warn.map(x=>x.n).join(', ')}`:''}catch(e){}
+  const row=(a,b)=>`<tr><td>${a}</td><td class="c">${b}</td></tr>`;
+  const tbl=`<table class="ib wkt" style="margin:4px 0 6px"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><tbody>
+    ${row('เวลาที่ล่วงเลยไป ณ สิ้นเดือน',H?`${el} วัน จาก ${H.tot} วัน (ร้อยละ ${(el/H.tot*100).toFixed(2)})`:'-')}
+    ${row('ผลงาน / แผนงาน ประจำเดือน',D.cur?`ร้อยละ ${pct3(D.mA)} / ${pct3(D.mP)}`:'-')}
+    ${row('ผลงาน / แผนงาน สะสม',D.cur?`ร้อยละ ${pct3(D.cur.ac)} / ${pct3(D.cur.pc)}`:'-')}
+    ${row('เปรียบเทียบกับแผนงาน',D.cur?D.lagT.replace(/ %$/,'')+(D.lagT.includes('%')?' %':''):'-')}
+    ${row('จำนวนวันที่มีรายงานประจำวัน / ฝนตกหนักทำงานไม่ได้',`${D.days} วัน / ${D.rain} วัน`)}
+    ${row('การเบิกจ่ายเงินค่างานในเดือนนี้',paid.length?paid.join(', '):'-')}
+  </tbody></table>`;
+  const body=pwMemoHead(r.no,r.date,`รายงานผลการดำเนินงานก่อสร้างประจำเดือน ${fullLab}`,`${esc(W.toLine||pnV('dPos'))}`)+rsContractPara()+
+   `<p class="ind">ผู้ควบคุมงานขอรายงานผลการดำเนินงานก่อสร้างประจำเดือน ${fullLab} (วันที่ ${thDate(m.from)} ถึงวันที่ ${thDate(m.to)}) ดังนี้</p>${tbl}
+   <p class="ind">งานที่ดำเนินการในเดือนนี้ ${D.work.length?D.work.slice(0,8).map(esc).join(', ')+(D.work.length>8?` และอื่น ๆ อีก ${D.work.length-8} รายการ`:''):'- ไม่มี -'}</p>
+   <p class="ind">ปัญหาและอุปสรรค ${probs.length?probs.map(esc).join(' '):'- ไม่มี -'}${stops.length?` (มีการหยุดงาน ${stops.length} ครั้งในเดือนนี้)`:''}</p>
+   ${qc?`<p class="ind">ข้อสังเกต ${qc}</p>`:''}
+   <p class="ind">จึงเรียนมาเพื่อโปรดทราบ</p>`+pwSig();
+  return [`<div class="ipaper th memo wkdoc">${thdHtml(body)}</div>`]}
 /* ---- แผนการทำงาน & S-Curve ---- */
 const TMS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 function plMonths(){const st=S.h.start,en=effEnd();if(!st||!en||en<st)return [];const L=[];let y=+st.slice(0,4),m=+st.slice(5,7);
   for(let g=0;g<60;g++){const ms=`${y}-${String(m).padStart(2,'0')}-01`;if(ms>en)break;const me=addDays(m===12?`${y+1}-01-01`:`${y}-${String(m+1).padStart(2,'0')}-01`,-1);
-    L.push({from:ms<st?st:ms,to:me>en?en:me,lab:`${TMS[m-1]} ${y+543}`});m++;if(m>12){m=1;y++}}return L}
+    L.push({from:ms<st?st:ms,to:me>en?en:me,lab:`${TMS[m-1]} ${y+543}`,ym:ms.slice(0,7)});m++;if(m>12){m=1;y++}}return L}
 function plItems(){const R=rules();return S.items.map((it,i)=>{const o=calcItem(it,R);const v=o.valid?o.p*o.c:0;return {it,i,v}})}
 function plOf(){if(!S.plan)S.plan={date:'',ok:'',eng:''};return S.plan}
 function plCalc(){const m=tmemo();if(m.pl)return m.pl;return m.pl=plCalc0()}
@@ -4030,6 +4147,8 @@ function renderInsDocs(C){
   if(want==='dly')set.push({g:'dly',pages:docDly()});
   if(want==='perf')set.push({g:'perf',pages:docPerf()});
   if(want==='stop')set.push({g:'stop',pages:docStop()});
+  if(want==='start')set.push({g:'start',pages:docRs()});
+  if(want==='month')set.push({g:'month',pages:docRm()});
   if(want==='qual')set.push({g:'qual',pages:docQc()});
   if(want==='pnote')set.push({g:'pnote',pages:docPnNote()});
   if(want==='reserve')set.push({g:'reserve',pages:docPnReserve()});
@@ -4040,7 +4159,7 @@ function renderInsDocs(C){
   $('insDesk').innerHTML=`<div class="sheets" id="insSheets">${insSheets.map((s,i)=>`<div class="sheet" style="width:${(210*MM).toFixed(1)}px;height:${(297*MM).toFixed(1)}px;padding:${IPAD[0]}mm ${IPAD[1]}mm ${IPAD[2]}mm ${IPAD[3]}mm">${s.html}<div class="pno">หน้า ${i+1}/${insSheets.length}</div></div>`).join('')}</div>`;
   if(insEditMode)$('insDesk').querySelectorAll('.ipaper').forEach(e=>{e.setAttribute('contenteditable','true');e.setAttribute('spellcheck','false')});
   updEditBar();
-  $('insInfo').textContent=want==='qual'?'คุณสมบัติผู้มีสิทธิเสนอราคา (คำสั่ง ทล. บ.1/151/2549) — ① ผู้ควบคุมงานเสนอประธานกรรมการ ② ความเห็นคณะกรรมการตรวจรับพัสดุ → ผอ.ขท. ③ หนังสือถึงผู้รับจ้าง (มีครุฑ) ④ สำเนาคู่ฉบับ':want==='stop'?(stCur()?`ชุดเอกสารหยุดงาน/ขยายอายุสัญญา — ${ST_K[stCur().kind].label} ${stRange(stCur())} · ① บันทึกผู้ควบคุมงานเสนอสั่งหยุด ② หนังสือสั่งหยุดถึงผู้รับจ้าง (มีครุฑ) ③ บันทึกขอขยายอายุสัญญา (คกก.) ④ เสนอผู้มีอำนาจอนุมัติ · ${insSheets.length} หน้า`:'ยังไม่มีรายการหยุดงาน — เพิ่มในการ์ด ③ หยุดงาน & ขยายอายุสัญญา'):want==='pnote'?`แบบแจ้งการปรับตามสัญญาจ้าง (พ.1-42) — หน้า 1 ต้นฉบับ · หน้า 2 ฉบับให้ผู้รับจ้างลงชื่อรับ (ประธานกรรมการฯ ลงนามแทนผู้ว่าจ้าง) · ${insSheets.length} หน้า`:want==='reserve'?(()=>{const L=pnLate(),E=pnSel(L);return E?`แบบการแจ้งสงวนสิทธิ์การเรียกค่าปรับ (พ.1-43) — ครั้งที่ ${L.indexOf(E)+1}/${L.length}: งวดที่ ${E.inst.no} ส่ง ${thDate(E.done)} · ต้นฉบับ + สำเนาคู่ฉบับ · เลือกครั้งอื่นที่ปุ่ม “📄 เอกสาร” ในการ์ด ③`:`แบบการแจ้งสงวนสิทธิ์การเรียกค่าปรับ (พ.1-43) — ยังไม่มีการส่งงานหลังครบกำหนด (แบบฟอร์มเปล่า)`})():want==='dly'?(dyCur()?`รายงานประจำวันที่ ${thDate(dyCur().date)} · ${insSheets.length} หน้า`:''):want==='wk'?(wkCur()?`รายงานความก้าวหน้าประจำสัปดาห์ที่ ${wkCur().no} — บันทึกข้อความ (มีสำเนาเรียนคณะกรรมการ) + บันทึกการปฏิบัติงานประจำสัปดาห์ · ${insSheets.length} หน้า`:''):`เอกสาร${instLabel(C.inst)} ทั้งหมด ${insSheets.length} หน้า (A4 แนวตั้ง)`;
+  $('insInfo').textContent=want==='start'?'รายงานวันลงมือทำงาน (ระเบียบฯ ข้อ 178 (4)) — ผู้ควบคุมงาน → ประธานกรรมการตรวจรับพัสดุ ภายใน 3 วันทำการ':want==='month'?'รายงานผลการดำเนินงานประจำเดือน — ผู้ควบคุมงาน → ผอ.ขท. ผ่านประธานกรรมการ (เลือกเดือนในการ์ด 4)':want==='qual'?'คุณสมบัติผู้มีสิทธิเสนอราคา (คำสั่ง ทล. บ.1/151/2549) — ① ผู้ควบคุมงานเสนอประธานกรรมการ ② ความเห็นคณะกรรมการตรวจรับพัสดุ → ผอ.ขท. ③ หนังสือถึงผู้รับจ้าง (มีครุฑ) ④ สำเนาคู่ฉบับ':want==='stop'?(stCur()?`ชุดเอกสารหยุดงาน/ขยายอายุสัญญา — ${ST_K[stCur().kind].label} ${stRange(stCur())} · ① บันทึกผู้ควบคุมงานเสนอสั่งหยุด ② หนังสือสั่งหยุดถึงผู้รับจ้าง (มีครุฑ) ③ บันทึกขอขยายอายุสัญญา (คกก.) ④ เสนอผู้มีอำนาจอนุมัติ · ${insSheets.length} หน้า`:'ยังไม่มีรายการหยุดงาน — เพิ่มในการ์ด ③ หยุดงาน & ขยายอายุสัญญา'):want==='pnote'?`แบบแจ้งการปรับตามสัญญาจ้าง (พ.1-42) — หน้า 1 ต้นฉบับ · หน้า 2 ฉบับให้ผู้รับจ้างลงชื่อรับ (ประธานกรรมการฯ ลงนามแทนผู้ว่าจ้าง) · ${insSheets.length} หน้า`:want==='reserve'?(()=>{const L=pnLate(),E=pnSel(L);return E?`แบบการแจ้งสงวนสิทธิ์การเรียกค่าปรับ (พ.1-43) — ครั้งที่ ${L.indexOf(E)+1}/${L.length}: งวดที่ ${E.inst.no} ส่ง ${thDate(E.done)} · ต้นฉบับ + สำเนาคู่ฉบับ · เลือกครั้งอื่นที่ปุ่ม “📄 เอกสาร” ในการ์ด ③`:`แบบการแจ้งสงวนสิทธิ์การเรียกค่าปรับ (พ.1-43) — ยังไม่มีการส่งงานหลังครบกำหนด (แบบฟอร์มเปล่า)`})():want==='dly'?(dyCur()?`รายงานประจำวันที่ ${thDate(dyCur().date)} · ${insSheets.length} หน้า`:''):want==='wk'?(wkCur()?`รายงานความก้าวหน้าประจำสัปดาห์ที่ ${wkCur().no} — บันทึกข้อความ (มีสำเนาเรียนคณะกรรมการ) + บันทึกการปฏิบัติงานประจำสัปดาห์ · ${insSheets.length} หน้า`:''):`เอกสาร${instLabel(C.inst)} ทั้งหมด ${insSheets.length} หน้า (A4 แนวตั้ง)`;
   const sh=$('insSheets');sh.style.zoom=1;const avail=$('insDesk').clientWidth-40,mw=sh.offsetWidth;sh.style.zoom=Math.min(1,avail/mw).toFixed(3);
 }
 function penEdit(e,attr,arr){const tr=e.target.closest('tr');const f=e.target.dataset.f;if(!tr||!f)return;const ins=insOf();ins[arr][+tr.dataset[attr]][f]=e.target.value;if(f!=='reason')renderInsTable();renderIns();save()}
@@ -4055,6 +4174,8 @@ $('bInsPrint').addEventListener('click',()=>{if(insEditMode)insSheets=domPages()
   const nm=docFileBase(inst);printSheets(insSheets,nm.replace(/_/,' '),nm+'.html')});
 function docFileBase(inst){const no=String(S.h.no||'').replace(/[\/\\:*?"<>|]/g,'-').replace(/\s+/g,'');const w=wkCur();
   if(insPage==='perf')return `สรุปคะแนนความเสียหาย_${no}`;
+  if(insPage==='start')return `รายงานวันลงมือทำงาน_${no}`;
+  if(insPage==='month')return `รายงานประจำเดือน_${(rmCur()||{}).lab||''}_${no}`;
   if(insPage==='qual')return `คุณสมบัติผู้มีสิทธิเสนอราคา-บ.1-151_${no}`;
   if(insPage==='stop'){const x=stCur();return `หยุดงาน-ขยายอายุสัญญา_${x?ST_K[x.kind].short:''}_${no}`}
   if(insPage==='pnote')return `แจ้งการปรับตามสัญญาจ้าง_${no}`;if(insPage==='reserve'){const E=pnSel();return `แจ้งสงวนสิทธิ์การเรียกค่าปรับ_${E?'งวด'+E.inst.no+'_':''}${no}`};
@@ -4066,7 +4187,7 @@ window.addEventListener('resize',()=>{if(S&&!$('insView').hidden){const sh=$('in
 /* ---- แก้ไขเอกสารก่อนพิมพ์ ---- */
 let insEditMode=false;
 function insEditKey(){return insPage}
-function editTarget(){if(insPage==='qual')return qcOf();if(insPage==='stop'){const x=stCur();if(x)return x}if(insPage==='pnote')return pnOf();if(insPage==='reserve'){const P=pnOf(),E=pnSel();if(!E)return P;if(!P.res[E.key])P.res[E.key]={};return P.res[E.key]}if(insPage==='penw'||insPage==='lenient')return pwOf();if(insPage==='wk')return wkCur();if(insPage==='perf')return pfOf();if(insPage==='dly')return dyCur();const ins=insOf();return ins.list[ins.cur]}
+function editTarget(){if(insPage==='qual')return qcOf();if(insPage==='start')return repOf().start;if(insPage==='month'){const m=rmCur();if(m)return rmRec(m.ym)}if(insPage==='stop'){const x=stCur();if(x)return x}if(insPage==='pnote')return pnOf();if(insPage==='reserve'){const P=pnOf(),E=pnSel();if(!E)return P;if(!P.res[E.key])P.res[E.key]={};return P.res[E.key]}if(insPage==='penw'||insPage==='lenient')return pwOf();if(insPage==='wk')return wkCur();if(insPage==='perf')return pfOf();if(insPage==='dly')return dyCur();const ins=insOf();return ins.list[ins.cur]}
 function savedEdit(){const t=editTarget();return t&&t.docEdits&&t.docEdits[insEditKey()]||null}
 function domPages(){return [...document.querySelectorAll('#insSheets .sheet .ipaper')].map(e=>{const c=e.cloneNode(true);c.removeAttribute('contenteditable');c.removeAttribute('spellcheck');return c.outerHTML})}
 /* รหัสยืนยัน */
@@ -4455,7 +4576,7 @@ async function exportWord(){if(LIC_ON&&S&&S.demo){toast('โครงการ�
   swaps.forEach(([im,sv])=>im.replaceWith(sv));
   sh.style.zoom=z;
   const inst=insOf().list[insOf().cur];
-  const exact=['pnote','reserve','stop','qual'].includes(insPage);
+  const exact=['pnote','reserve','stop','qual','start','month'].includes(insPage);
   try{let xml=docxFromHtml(body);
     /* ตัวแบ่งหน้า: ใช้ pageBreakBefore กับย่อหน้าถัดไป (กันหน้าว่างเมื่อหน้าก่อนเต็มพอดี) */
     xml=xml.replace(/<w:p><w:r><w:br w:type="page"\/><\/w:r><\/w:p><w:p>(<w:pPr>((?:<w:keepNext\/>|<w:keepLines\/>)*))?/g,(m,pp,kk)=>pp!==undefined?`<w:p><w:pPr>${kk||''}<w:pageBreakBefore/>`:'<w:p><w:pPr><w:pageBreakBefore/></w:pPr>');if(exact)xml=xml.replace(/<w:p>(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g,m=>{if(m.includes('<w:drawing>'))return m;if(/เริ่มใช้ มี\.ค\./.test(m)&&m.includes('w:val="right"'))m=m.replace('<w:pPr>','<w:pPr><w:framePr w:w="2400" w:hSpace="113" w:wrap="through" w:vAnchor="text" w:hAnchor="margin" w:xAlign="right" w:y="1"/>');const sz=Math.max(28,...(m.match(/w:sz w:val="(\d+)"/g)||[]).map(x=>+x.match(/\d+/)[0]));return m.split('w:line="240" w:lineRule="auto"').join(`w:line="${Math.round(sz/2*1.3*20)}" w:lineRule="exact"`).replace(/w:(before|after)="(\d+)"/g,(x,k,v)=>`w:${k}="${Math.round(v*0.4)}"`)});const bytes=buildDocx(xml,IPAD);
@@ -4484,6 +4605,8 @@ function calEvents(){const out=[],S0=S,today=todayISO();
         push(addDays(w.from,-10),`สัญญาคร่อม${ST_K[w.kind].label} ${w.y+543} — เตรียมสั่งหยุดงาน (${thDate(w.from).replace(/ \d{4}$/,'')} – ${thDate(w.to)})`,'stop','contract',w.from<=addDays(today,14)?'warn':'')});
       try{const Q=d.qual;if(!done||Q&&Q.wDue){const R=qcEval(today);R.L.forEach(x=>{if(x.d&&(x.s==='warn'||x.s==='bad')&&x.n!==(R.T==='con'?2:3)&&!(R.T==='con'&&x.n===9))push(x.d,`คุณสมบัติผู้เสนอราคา บ.1/151 ข้อ ${x.n} — ${x.msg}`,'chk','contract',x.s)});
         if(R.pend.length)push(today,`⚠ ผู้รับจ้างเข้าข่ายขาดคุณสมบัติผู้เสนอราคา (บ.1/151 ข้อ ${R.pend.map(x=>x.n).join(', ')}) — เสนอคณะกรรมการพิจารณา`,'chk','contract','bad');else if(R.bad.length)push(today,`⚠ คณะกรรมการฯ เห็นควรถือว่าขาดคุณสมบัติ (บ.1/151 ข้อ ${R.bad.map(x=>x.n).join(', ')}) — แจ้งผู้รับจ้าง`,'chk','contract','bad')}}catch(e){}
+      try{if(d.h&&d.h.start&&!done){const R=d.rep||{},X=R.start||{},due=addWorkdays(d.h.start,3);if(!X.date)push(due,'รายงานวันลงมือทำงาน (ข้อ 178(4)) — ภายใน 3 วันทำการ','chk','weekly',today>due?'bad':'warn');
+        plMonths().forEach(m=>{if(m.to>=today)return;const r=(R.mon||{})[m.ym]||{};if(!r.date){const due2=addWorkdays(m.to,3);if(dayDiff(due2,today)<=45)push(due2,`ส่งรายงานประจำเดือน ${m.lab}`,'chk','weekly',today>due2?'bad':'warn')}})}}catch(e){}
       pfTimeline(today).forEach(x=>{const c=/ค่าปรับ/.test(x.lab)?'pen':/ผลงานสะสม|เวลาสัญญา|ครบกำหนดสัญญา/.test(x.lab)?'chk':'war';if(/^ครบกำหนดสัญญา/.test(x.lab))return;push(x.d,x.lab,c,'contract',x.s)});
       (insOf().list||[]).forEach((inst,j)=>evOfInst(inst).forEach(ev=>push(ev.date,`${ev.kind}งวดที่ ${inst.no} ${m2hm(ev.s)} น. · ${ev.place}`,'insp','pay','')));
       if(h.start&&end&&!done){const W=wkOf();for(let n=1;n<=Math.ceil((dayDiff(h.start,end)+1)/7)+8;n++){const r=wkRange(n);if(r.to>addDays(end,56))break;const has=W.list.some(w=>parse(w.no)===n);
@@ -4525,7 +4648,7 @@ function setFs(v){if(!['s','m','l','xl'].includes(v))v='m';if(v==='m')document.d
 document.querySelector('.fsbar').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(b)setFs(b.dataset.fs)});
 setFs((()=>{try{return localStorage.getItem('cpm-fs')||'m'}catch(e){return 'm'}})());
 /* เวอร์ชัน + หน้าการคุ้มครองข้อมูลส่วนบุคคล */
-const APP_VER='Version 57 · 2 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
+const APP_VER='Version 58 · 8 Dec 2026';document.querySelectorAll('.appver').forEach(e=>e.textContent=APP_VER);
 document.addEventListener('click',e=>{if(e.target.closest('[data-pdpa]')){$('pdpaModal').hidden=false;$('pdpaClose').focus()}});
 $('pdpaClose').addEventListener('click',()=>$('pdpaModal').hidden=true);$('pdpaModal').addEventListener('click',e=>{if(e.target.id==='pdpaModal')$('pdpaModal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pdpaModal').hidden)$('pdpaModal').hidden=true});
@@ -4554,7 +4677,7 @@ else{$('licFoot').hidden=false;showHome();
     <div class="lk-links" id="lkLinks"></div>
     <div class="lk-note" id="lkNote"></div>
     <div class="lk-legal">ระบบงานภายในสำหรับเจ้าหน้าที่ที่ได้รับอนุญาตเท่านั้น การเข้าถึงโดยไม่ได้รับอนุญาตมีความผิดตามพระราชบัญญัติว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2550 · หากใช้คอมพิวเตอร์ร่วมกับผู้อื่น กรุณาปิดแอปหลังใช้งาน · <button type="button" class="lk-pdpa" data-pdpa>การคุ้มครองข้อมูลส่วนบุคคล</button></div>
-        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 57 · 2 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
+        <div class="lk-credit">Developed by Miss Narama Woraklan (<span class="appver">Version 58 · 8 Dec 2026</span>)<br>© 2026 Narama Woraklan · สงวนลิขสิทธิ์ตามพระราชบัญญัติลิขสิทธิ์ พ.ศ. 2537</div>
     </form>
 </div>
 <style>
